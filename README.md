@@ -446,3 +446,136 @@ A skill deve atingir os seguintes mínimos em **todos os 3 projetos**:
 - **Projetos diferentes exigem adaptação** — a Fase 3 de um projeto já parcialmente organizado não vai ter as mesmas transformações de um monolito. Sua skill deve se adaptar ao contexto.
 - **Pedir confirmação na Fase 2 é obrigatório** — o humano deve revisar o relatório antes de qualquer modificação.
 - **Consulte as referências do curso** — revise a documentação oficial da ferramenta escolhida e os materiais das aulas para relembrar a estrutura e anatomia de uma skill.
+
+---
+
+## Estado desta entrega
+
+As Fases 1 (análise) e 2 (auditoria estática) foram concluídas nos três projetos. A Fase 3 foi autorizada e executada no Projeto 1 e, com escopo restrito ao pagamento demo e testes, no Projeto 2; os estados e as evidências estão nos relatórios correspondentes. O Projeto 3 permanece sem alteração de aplicação e sem evidência de validação runtime: sua Fase 3 está **não verificada**, não comprovadamente concluída nem comprovadamente falha. As validações reproduzíveis dos Projetos 1 e 2 foram realizadas em ambientes isolados; no Projeto 2, boot e smoke test também têm confirmação reportada pelo usuário, separada dos resultados automatizados. Não há commit das alterações de aplicação.
+
+### Análise Manual
+
+A lista abaixo resume problemas verificados no código-fonte original; a análise expandida, evidências e justificativas estão em [`reports/manual-audit.md`](reports/manual-audit.md). Não executei as rotas administrativas destrutivas ou de SQL arbitrário.
+
+- **Projeto 1 — `code-smells-project` (Python/Flask, SQLite):** CRITICAL — execução de SQL arbitrário em rota HTTP (`app.py:59-78`); CRITICAL — reset de todas as tabelas (`app.py:47-57`); HIGH — SQL concatenado em operações comuns/login (`models.py:47-60` e outras); MEDIUM — quantidades negativas podem gerar pedido com total negativo e aumentar estoque (`models.py:139-166`); MEDIUM — pedido composto sem rollback explícito em falha intermediária (`models.py:148-168`); LOW — condição de lista vazia redundante (`controllers.py:198-201`); LOW — import não utilizado (`models.py:1-2`).
+- **Projeto 2 — `ecommerce-api-legacy` (Node.js/Express, SQLite):** HIGH — checkout associa conta existente sem prova de identidade (`src/AppManager.js:28-42, 66-78`); HIGH — aprovação de pagamento simulada por prefixo (`src/AppManager.js:45-61`); HIGH — dados de pagamento/configuração em logs (`src/AppManager.js:40-47`); MEDIUM — gravações relacionadas sem transação (`src/AppManager.js:50-61`); MEDIUM — relatório com consultas por inscrição e sem limite (`src/AppManager.js:80-129`); LOW — import não utilizado (`src/AppManager.js:1-3`); LOW — listener acoplado ao módulo da aplicação (`src/app.js:1-30`).
+- **Projeto 3 — `task-manager-api` (Python/Flask, Flask-SQLAlchemy, SQLite):** HIGH — payload pode alterar `role`/`active` sem autorização observável (`routes/user_routes.py:42-79, 92-125`); HIGH — senhas com MD5 (`models/user.py:27-32`); HIGH — serialização de usuário inclui senha/hash (`models/user.py:16-25` e callsites); MEDIUM — listagem ilimitada de tarefas com consultas por linha (`routes/task_routes.py:11-63`); MEDIUM — resumo carrega conjuntos completos e consulta tarefas por usuário (`routes/report_routes.py:12-101`); LOW — regra de atraso duplicada apesar de existir no modelo (`models/task.py:50-61` e rotas); LOW — imports não utilizados (`routes/task_routes.py:7`, `routes/report_routes.py:8`).
+
+### Construção da Skill
+
+A skill distribuída está em `.claude/skills/refactor-arch/` nos três projetos; as árvores incluídas nesta entrega foram comparadas e são idênticas. O [`SKILL.md`](code-smells-project/.claude/skills/refactor-arch/SKILL.md) orquestra três fases sequenciais: (1) análise somente leitura da stack, dependências, camadas, rotas e comandos de validação; (2) auditoria somente leitura com evidências, cenários, severidade e relatório; (3) refatoração e validação apenas depois de aprovação humana explícita e específica para aquele projeto. A Fase 2 termina no gate: autorização geral ou autorização para outro projeto não libera mudanças neste projeto.
+
+As cinco referências dão suporte a essa execução: [`project-analysis.md`](code-smells-project/.claude/skills/refactor-arch/references/project-analysis.md) delimita escopo e coleta evidências; [`anti-pattern-catalog.md`](code-smells-project/.claude/skills/refactor-arch/references/anti-pattern-catalog.md) organiza 12 padrões e a escala CRITICAL/HIGH/MEDIUM/LOW; [`report-template.md`](code-smells-project/.claude/skills/refactor-arch/references/report-template.md) padroniza o relatório e seus critérios de aceite; [`mvc-guidelines.md`](code-smells-project/.claude/skills/refactor-arch/references/mvc-guidelines.md) descreve responsabilidades e dependências entre camadas; e [`refactoring-playbook.md`](code-smells-project/.claude/skills/refactor-arch/references/refactoring-playbook.md) apresenta 12 transformações ilustrativas antes/depois. Os exemplos cobrem SQL parametrizado, extração de regras, transações, serialização sem credenciais, KDF de senha, consultas limitadas, validação, configuração segura, tradução de erros, limpeza de código e verificação de APIs deprecated; não são patches automáticos e exigem adaptação às versões e contratos do alvo.
+
+MVC é usado como modelo de responsabilidades, não como imposição de nomes de diretório: transporte/rota → controller → service → repository/model → persistência. A skill aplica esse raciocínio a Flask com SQLite, Flask-SQLAlchemy/ORM e Express com SQLite. Ela exige verificar uma API suspeita contra a versão declarada ou instalada e fonte oficial antes de chamá-la de deprecated; quando a versão ou fonte não pode ser confirmada, registra a limitação sem transformar a suspeita em finding. Também diferencia inspeção estática de prova runtime, exige referências arquivo/linha, evita findings especulativos ou duplicados e proíbe reproduzir segredos.
+
+As auditorias originais foram estáticas. As validações posteriores documentadas para os Projetos 1 e 2 exercitam partes do processo e dos resultados desses projetos, mas não constituem evidência de que a skill tenha sido testada em runtime nos três projetos. A Fase 3 do Projeto 3 segue não verificada.
+
+### Resultados
+
+| Projeto | Stack | Critical | High | Medium | Low | Total | Relatório |
+|---|---|---:|---:|---:|---:|---:|---|
+| 1 — `code-smells-project` | Python / Flask / SQLite | 2 | 4 | 3 | 2 | 11 | [`audit-project-1.md`](reports/audit-project-1.md) |
+| 2 — `ecommerce-api-legacy` | Node.js / Express / SQLite | 0 | 4 | 3 | 2 | 9 | [`audit-project-2.md`](reports/audit-project-2.md) |
+| 3 — `task-manager-api` | Python / Flask / Flask-SQLAlchemy / SQLite | 0 | 4 | 5 | 2 | 11 | [`audit-project-3.md`](reports/audit-project-3.md) |
+
+As contagens correspondem aos findings únicos listados nos respectivos relatórios. A parte de auditoria de cada relatório preserva o snapshot original: inventário de endpoints, arquitetura observada, revisão de APIs deprecated e proposta MVC; seus planos de validação não foram executados na Fase 2. As validações posteriores dos Projetos 1 e 2 estão registradas em seções separadas. No Projeto 3, `Model.query.get()` permanece como candidato não confirmado: a versão transitiva efetiva de SQLAlchemy não foi estabelecida. Nenhuma depreciação foi afirmada sem verificação aplicável à versão.
+
+### Comparação arquitetural: baseline, estado atual e pendências
+
+A auditoria original permanece como baseline. A tabela abaixo distingue esse snapshot do estado posterior dos Projetos 1 e 2; o Projeto 3 continua sem mudanças de aplicação.
+
+| Projeto | Antes (snapshot auditado) | Estado atual / pendências |
+|---|---|---|
+| 1 — E-commerce Flask | `app.py` misturava composição, rotas administrativas e inicialização; `controllers.py` misturava HTTP, validação e fluxo; `models.py` combinava SQL, regras e relatórios; `database.py` mantinha conexão global. | Refatoração incremental com factory/configuração e separação de rotas, controllers, services, models e database; SQL parametrizado e transação no pedido. Rotas perigosas respondem 410 sem acessar persistência. Senha em texto puro (F-5) permanece pendente; ver relatório para riscos de autorização e demais limitações. |
+| 2 — LMS Express | `AppManager.js` concentrava handlers, SQLite, checkout, pagamentos e relatórios; `utils.js` reunia configuração/helpers/estado; `app.js` também iniciava o listener. | Estrutura separada em configuração, routes, controllers, services, repositories, database e server. Pagamentos ficam desabilitados por padrão e a simulação exige `PAYMENT_MODE=demo`; transação, logs redigidos, limite de relatório e testes estão documentados. Não há adquirente real, e autorização administrativa permanece fora do escopo validado. |
+| 3 — Task Manager Flask | Há `models/`, `routes/`, `services/` e `utils/`, mas rotas acumulam validação, ORM, regras, serialização, loops e commits; configuração/startup ficam em `app.py`. | Nenhuma mudança de aplicação foi autorizada ou realizada. MVC permanece uma proposta pendente, incluindo configuração/startup isolados, proteção de credenciais, serialização segura e limites de consulta. A validação da Fase 3 **não foi verificada**: o relatório registra que a importação dos testes foi bloqueada pela ausência de SQLAlchemy no ambiente e que não houve boot ou checagem HTTP observados. Isso não demonstra que a aplicação esteja quebrada. |
+
+### Observações entre stacks
+
+Os três projetos compartilham riscos que atravessam linguagens: entrada não confiável precisa ser validada; identidade e autorização devem ser verificadas no servidor; respostas e logs não devem revelar credenciais ou dados de pagamento; gravações relacionadas exigem consistência transacional; e coleções crescentes precisam de limites. A aplicação desses controles, porém, depende do acesso a dados e do ciclo de vida de cada stack: Flask/SQLite usa a composição e a conexão da aplicação; Express/SQLite separa handlers e persistência por módulos JavaScript; Flask-SQLAlchemy acrescenta semântica ORM e dependência de versão. Por isso, a skill trata MVC como fronteiras de responsabilidade comuns, não como uma receita única de diretórios ou APIs.
+
+### Checklist dos critérios de aceite e evidências
+
+| Critério | Projeto 1 — `code-smells-project` | Projeto 2 — `ecommerce-api-legacy` | Projeto 3 — `task-manager-api` |
+|---|---|---|---|
+| Fase 1 identifica stack e escopo | [x] Python / Flask / SQLite, conforme relatório | [x] Node.js / Express / SQLite, conforme relatório | [x] Python / Flask / Flask-SQLAlchemy / SQLite, conforme relatório |
+| Fase 2 documenta ao menos 5 findings e um CRITICAL/HIGH | [x] 11 findings; 2 CRITICAL e 4 HIGH | [x] 9 findings; 4 HIGH | [x] 11 findings; 4 HIGH |
+| Fase 3: evidência de funcionamento no escopo validado | [x] Relatório documenta 10 testes, boot isolado e 19 verificações de endpoint/método; rotas administrativas perigosas rejeitadas com 410 | [x] 11 testes passaram em ambiente isolado; `node --check` e `git diff --check` passaram. Boot isolado e smoke test das três rotas foram confirmados pelo usuário, separados dos resultados automatizados | **Não verificado.** O relatório registra falha de importação da suíte por ausência de SQLAlchemy no ambiente e nenhum boot ou teste HTTP observado. Os casos para 22 pares método/caminho foram preparados, mas não há resultado de execução |
+
+As contagens acima são snapshots históricos das auditorias originais, não uma contagem de problemas ainda abertos após as alterações. Somam 31 findings únicos nos três relatórios; a seleção da seção [`Análise Manual`](reports/manual-audit.md) contextualiza parte deles e não adiciona findings.
+
+**Resultado:** as Fases 1 e 2 foram concluídas nos três projetos. Há evidência de Fase 3 em **2/3 projetos** (Projetos 1 e 2); para o Projeto 3, o resultado permanece **não verificado**, portanto não há base para declarar o critério global de funcionamento atendido em 3/3. A ausência de verificação não prova que o Projeto 3 esteja quebrado. Tampouco houve refatoração de aplicação autorizada ou realizada nesse projeto. Os detalhes, limitações e riscos remanescentes estão nos [relatórios individuais](reports/audit-project-1.md), [Projeto 2](reports/audit-project-2.md) e [Projeto 3](reports/audit-project-3.md).
+
+## Como Executar
+
+### Invocar a skill
+
+Com Claude Code instalado e configurado, inicie a sessão dentro do diretório do projeto que deseja analisar e invoque `/refactor-arch` como comando da sessão:
+
+```bash
+cd code-smells-project && claude
+# No Claude Code: /refactor-arch
+```
+
+Para os demais projetos, use `cd ecommerce-api-legacy && claude` ou `cd task-manager-api && claude` e então digite `/refactor-arch`. Cada projeto contém sua cópia da skill. O procedimento de instalar/autenticar o Claude Code não é definido neste repositório. A skill faz as Fases 1 e 2 e para no gate; revise o relatório e dê aprovação explícita, específica ao projeto, antes de qualquer Fase 3.
+
+### Projeto 1 — `code-smells-project`
+
+Pré-requisitos e instruções detalhadas: [`code-smells-project/README.md`](code-smells-project/README.md). Requer Python 3.10+ e `pip`. Use ambiente virtual, instale os requisitos e configure segredo e banco SQLite locais; para testes, a suíte usa banco temporário isolado. Não use bancos com dados importantes.
+
+```bash
+cd code-smells-project
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+export DATABASE_PATH="$(pwd)/loja.db"
+export FLASK_SECRET_KEY="<configure-uma-chave-segura>"
+python app.py
+```
+
+Em outra sessão com o mesmo ambiente virtual ativado, execute os testes documentados:
+
+```bash
+python -m unittest -v test_app
+```
+
+### Projeto 2 — `ecommerce-api-legacy`
+
+Instruções do projeto: [`ecommerce-api-legacy/README.md`](ecommerce-api-legacy/README.md). `package.json` requer Node.js 18 ou superior; o banco SQLite é em memória e recebe seeds no boot. O processamento de pagamento fica desabilitado por padrão. Para iniciar a simulação somente em desenvolvimento, configure explicitamente `PAYMENT_MODE=demo`; ela não valida cartões nem realiza cobranças e não deve ser habilitada em produção.
+
+```bash
+cd ecommerce-api-legacy
+node --version  # deve ser >= 18
+npm install
+npm start
+```
+
+Para a simulação local, em vez do último comando, use `PAYMENT_MODE=demo npm start`. Para testar:
+
+```bash
+npm test
+```
+
+### Projeto 3 — `task-manager-api`
+
+Pré-requisitos, configuração e limitações: [`task-manager-api/README.md`](task-manager-api/README.md). Crie um ambiente virtual, instale as versões fixadas em `requirements.txt`, use uma chave Flask local fora do repositório e aponte para um SQLite isolado. `init-db` cria as tabelas; seed não é necessário. A execução a seguir documenta como iniciar localmente, mas não é evidência de que boot ou testes tenham passado nesta entrega.
+
+```bash
+cd task-manager-api
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+export FLASK_SECRET_KEY='<chave-local-forte>'
+export DATABASE_URI='sqlite:///tasks-local.db'
+python -m flask --app app init-db
+python app.py
+```
+
+Com as dependências instaladas, o comando de teste documentado é:
+
+```bash
+python -m unittest -v test_app
+```
+
+O relatório registra que a tentativa de validação considerada aqui não conseguiu importar a suíte porque SQLAlchemy estava ausente no ambiente e que nenhum boot ou teste HTTP foi observado. Assim, o comando acima é uma instrução de execução, não um resultado aprovado. Para os três projetos, use dados sintéticos e armazenamento/configuração isolados; não chame `/admin/reset-db` nem envie SQL para `/admin/query`.

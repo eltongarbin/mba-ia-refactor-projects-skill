@@ -1,257 +1,188 @@
+"""SQLite persistence functions for the store API."""
+
 from database import get_db
-import sqlite3
 
-def get_todos_produtos():
-    db = get_db()
-    cursor = db.cursor()
-    cursor.execute("SELECT * FROM produtos")
-    rows = cursor.fetchall()
-    result = []
-    for row in rows:
 
-        result.append({
-            "id": row["id"],
-            "nome": row["nome"],
-            "descricao": row["descricao"],
-            "preco": row["preco"],
-            "estoque": row["estoque"],
-            "categoria": row["categoria"],
-            "ativo": row["ativo"],
-            "criado_em": row["criado_em"]
-        })
-    return result
+_PRODUCT_COLUMNS = "id, nome, descricao, preco, estoque, categoria, ativo, criado_em"
 
-def get_produto_por_id(id):
-    db = get_db()
-    cursor = db.cursor()
 
-    cursor.execute("SELECT * FROM produtos WHERE id = " + str(id))
-    row = cursor.fetchone()
-    if row:
-        return {
-            "id": row["id"],
-            "nome": row["nome"],
-            "descricao": row["descricao"],
-            "preco": row["preco"],
-            "estoque": row["estoque"],
-            "categoria": row["categoria"],
-            "ativo": row["ativo"],
-            "criado_em": row["criado_em"]
-        }
-    return None
+def _product_dict(row):
+    if row is None:
+        return None
+    return {key: row[key] for key in (
+        "id", "nome", "descricao", "preco", "estoque", "categoria", "ativo", "criado_em"
+    )}
+
+
+def _user_public_dict(row):
+    if row is None:
+        return None
+    return {key: row[key] for key in ("id", "nome", "email", "tipo", "criado_em")}
+
+
+def get_todos_produtos(limit=100):
+    rows = get_db().execute(
+        f"SELECT {_PRODUCT_COLUMNS} FROM produtos ORDER BY id LIMIT ?", (limit,)
+    ).fetchall()
+    return [_product_dict(row) for row in rows]
+
+
+def get_produto_por_id(product_id):
+    row = get_db().execute(
+        f"SELECT {_PRODUCT_COLUMNS} FROM produtos WHERE id = ?", (product_id,)
+    ).fetchone()
+    return _product_dict(row)
+
 
 def criar_produto(nome, descricao, preco, estoque, categoria):
-    db = get_db()
-    cursor = db.cursor()
-
-    cursor.execute(
-        "INSERT INTO produtos (nome, descricao, preco, estoque, categoria) VALUES ('" +
-        nome + "', '" + descricao + "', " + str(preco) + ", " + str(estoque) + ", '" + categoria + "')"
+    cursor = get_db().execute(
+        "INSERT INTO produtos (nome, descricao, preco, estoque, categoria) "
+        "VALUES (?, ?, ?, ?, ?)",
+        (nome, descricao, preco, estoque, categoria),
     )
-    db.commit()
+    get_db().commit()
     return cursor.lastrowid
 
-def atualizar_produto(id, nome, descricao, preco, estoque, categoria):
-    db = get_db()
-    cursor = db.cursor()
-    cursor.execute(
-        "UPDATE produtos SET nome = '" + nome + "', descricao = '" + descricao +
-        "', preco = " + str(preco) + ", estoque = " + str(estoque) +
-        ", categoria = '" + categoria + "' WHERE id = " + str(id)
+
+def atualizar_produto(product_id, nome, descricao, preco, estoque, categoria):
+    cursor = get_db().execute(
+        "UPDATE produtos SET nome = ?, descricao = ?, preco = ?, estoque = ?, categoria = ? "
+        "WHERE id = ?",
+        (nome, descricao, preco, estoque, categoria, product_id),
     )
-    db.commit()
-    return True
+    get_db().commit()
+    return cursor.rowcount > 0
 
-def deletar_produto(id):
-    db = get_db()
-    cursor = db.cursor()
-    cursor.execute("DELETE FROM produtos WHERE id = " + str(id))
-    db.commit()
-    return True
 
-def get_todos_usuarios():
-    db = get_db()
-    cursor = db.cursor()
-    cursor.execute("SELECT * FROM usuarios")
-    rows = cursor.fetchall()
-    result = []
-    for row in rows:
-        result.append({
-            "id": row["id"],
-            "nome": row["nome"],
-            "email": row["email"],
-            "senha": row["senha"],
-            "tipo": row["tipo"],
-            "criado_em": row["criado_em"]
-        })
-    return result
+def deletar_produto(product_id):
+    cursor = get_db().execute("DELETE FROM produtos WHERE id = ?", (product_id,))
+    get_db().commit()
+    return cursor.rowcount > 0
 
-def get_usuario_por_id(id):
-    db = get_db()
-    cursor = db.cursor()
-    cursor.execute("SELECT * FROM usuarios WHERE id = " + str(id))
-    row = cursor.fetchone()
-    if row:
-        return {
-            "id": row["id"],
-            "nome": row["nome"],
-            "email": row["email"],
-            "senha": row["senha"],
-            "tipo": row["tipo"],
-            "criado_em": row["criado_em"]
-        }
-    return None
+
+def get_todos_usuarios(limit=100):
+    rows = get_db().execute(
+        "SELECT id, nome, email, tipo, criado_em FROM usuarios ORDER BY id LIMIT ?",
+        (limit,),
+    ).fetchall()
+    return [_user_public_dict(row) for row in rows]
+
+
+def get_usuario_por_id(user_id):
+    row = get_db().execute(
+        "SELECT id, nome, email, tipo, criado_em FROM usuarios WHERE id = ?", (user_id,)
+    ).fetchone()
+    return _user_public_dict(row)
+
+
+def usuario_existe(user_id):
+    return get_db().execute(
+        "SELECT 1 FROM usuarios WHERE id = ?", (user_id,)
+    ).fetchone() is not None
+
 
 def login_usuario(email, senha):
-    db = get_db()
-    cursor = db.cursor()
+    row = get_db().execute(
+        "SELECT id, nome, email, tipo FROM usuarios WHERE email = ? AND senha = ?",
+        (email, senha),
+    ).fetchone()
+    return dict(row) if row else None
 
-    cursor.execute(
-        "SELECT * FROM usuarios WHERE email = '" + email + "' AND senha = '" + senha + "'"
-    )
-    row = cursor.fetchone()
-    if row:
-        return {
-            "id": row["id"],
-            "nome": row["nome"],
-            "email": row["email"],
-            "tipo": row["tipo"]
-        }
-    return None
 
 def criar_usuario(nome, email, senha, tipo="cliente"):
-    db = get_db()
-    cursor = db.cursor()
-
-    cursor.execute(
-        "INSERT INTO usuarios (nome, email, senha, tipo) VALUES ('" +
-        nome + "', '" + email + "', '" + senha + "', '" + tipo + "')"
+    cursor = get_db().execute(
+        "INSERT INTO usuarios (nome, email, senha, tipo) VALUES (?, ?, ?, ?)",
+        (nome, email, senha, tipo),
     )
-    db.commit()
+    get_db().commit()
     return cursor.lastrowid
 
-def criar_pedido(usuario_id, itens):
-    db = get_db()
-    cursor = db.cursor()
 
-    total = 0
-
-    for item in itens:
-        cursor.execute("SELECT * FROM produtos WHERE id = " + str(item["produto_id"]))
-        produto = cursor.fetchone()
-        if produto is None:
-            return {"erro": "Produto " + str(item["produto_id"]) + " não encontrado"}
-        if produto["estoque"] < item["quantidade"]:
-            return {"erro": "Estoque insuficiente para " + produto["nome"]}
-        total = total + (produto["preco"] * item["quantidade"])
-
-    cursor.execute(
-        "INSERT INTO pedidos (usuario_id, status, total) VALUES (" +
-        str(usuario_id) + ", 'pendente', " + str(total) + ")"
+def inserir_pedido(usuario_id, total):
+    cursor = get_db().execute(
+        "INSERT INTO pedidos (usuario_id, status, total) VALUES (?, 'pendente', ?)",
+        (usuario_id, total),
     )
-    pedido_id = cursor.lastrowid
+    return cursor.lastrowid
 
-    for item in itens:
-        cursor.execute("SELECT preco FROM produtos WHERE id = " + str(item["produto_id"]))
-        produto = cursor.fetchone()
-        cursor.execute(
-            "INSERT INTO itens_pedido (pedido_id, produto_id, quantidade, preco_unitario) VALUES (" +
-            str(pedido_id) + ", " + str(item["produto_id"]) + ", " +
-            str(item["quantidade"]) + ", " + str(produto["preco"]) + ")"
-        )
 
-        cursor.execute(
-            "UPDATE produtos SET estoque = estoque - " + str(item["quantidade"]) +
-            " WHERE id = " + str(item["produto_id"])
-        )
+def inserir_item_pedido(pedido_id, produto_id, quantidade, preco_unitario):
+    get_db().execute(
+        "INSERT INTO itens_pedido (pedido_id, produto_id, quantidade, preco_unitario) "
+        "VALUES (?, ?, ?, ?)",
+        (pedido_id, produto_id, quantidade, preco_unitario),
+    )
 
-    db.commit()
-    return {"pedido_id": pedido_id, "total": total}
 
-def get_pedidos_usuario(usuario_id):
-    db = get_db()
-    cursor = db.cursor()
-    cursor.execute("SELECT * FROM pedidos WHERE usuario_id = " + str(usuario_id))
-    rows = cursor.fetchall()
-    result = []
+def decrementar_estoque(produto_id, quantidade):
+    cursor = get_db().execute(
+        "UPDATE produtos SET estoque = estoque - ? WHERE id = ? AND estoque >= ?",
+        (quantidade, produto_id, quantidade),
+    )
+    return cursor.rowcount == 1
+
+
+def _listar_pedidos(where_clause="", params=(), limit=100):
+    # Apply the cap to parent orders before joining their lines; limiting the
+    # joined rows could silently truncate an order with more than `limit` items.
+    order_query = "SELECT p.id, p.usuario_id, p.status, p.total, p.criado_em FROM pedidos AS p"
+    if where_clause:
+        order_query += " WHERE " + where_clause
+    order_query += " ORDER BY p.id DESC LIMIT ?"
+
+    sql = (
+        "SELECT p.id AS pedido_id, p.usuario_id, p.status, p.total, p.criado_em, "
+        "ip.produto_id, ip.quantidade, ip.preco_unitario, pr.nome AS produto_nome "
+        f"FROM ({order_query}) AS p "
+        "LEFT JOIN itens_pedido AS ip ON ip.pedido_id = p.id "
+        "LEFT JOIN produtos AS pr ON pr.id = ip.produto_id "
+        "ORDER BY p.id DESC, ip.id"
+    )
+    rows = get_db().execute(sql, (*params, limit)).fetchall()
+
+    pedidos = {}
     for row in rows:
-        pedido = {
-            "id": row["id"],
-            "usuario_id": row["usuario_id"],
-            "status": row["status"],
-            "total": row["total"],
-            "criado_em": row["criado_em"],
-            "itens": []
-        }
-
-        cursor2 = db.cursor()
-        cursor2.execute("SELECT * FROM itens_pedido WHERE pedido_id = " + str(row["id"]))
-        itens = cursor2.fetchall()
-        for item in itens:
-            cursor3 = db.cursor()
-            cursor3.execute("SELECT nome FROM produtos WHERE id = " + str(item["produto_id"]))
-            prod = cursor3.fetchone()
-            pedido["itens"].append({
-                "produto_id": item["produto_id"],
-                "produto_nome": prod["nome"] if prod else "Desconhecido",
-                "quantidade": item["quantidade"],
-                "preco_unitario": item["preco_unitario"]
+        pedido_id = row["pedido_id"]
+        if pedido_id not in pedidos:
+            pedidos[pedido_id] = {
+                "id": pedido_id,
+                "usuario_id": row["usuario_id"],
+                "status": row["status"],
+                "total": row["total"],
+                "criado_em": row["criado_em"],
+                "itens": [],
+            }
+        if row["produto_id"] is not None:
+            pedidos[pedido_id]["itens"].append({
+                "produto_id": row["produto_id"],
+                "produto_nome": row["produto_nome"] or "Desconhecido",
+                "quantidade": row["quantidade"],
+                "preco_unitario": row["preco_unitario"],
             })
-        result.append(pedido)
-    return result
+    return list(pedidos.values())
 
-def get_todos_pedidos():
-    db = get_db()
-    cursor = db.cursor()
-    cursor.execute("SELECT * FROM pedidos")
-    rows = cursor.fetchall()
-    result = []
-    for row in rows:
 
-        pedido = {
-            "id": row["id"],
-            "usuario_id": row["usuario_id"],
-            "status": row["status"],
-            "total": row["total"],
-            "criado_em": row["criado_em"],
-            "itens": []
-        }
-        cursor2 = db.cursor()
-        cursor2.execute("SELECT * FROM itens_pedido WHERE pedido_id = " + str(row["id"]))
-        itens = cursor2.fetchall()
-        for item in itens:
-            cursor3 = db.cursor()
-            cursor3.execute("SELECT nome FROM produtos WHERE id = " + str(item["produto_id"]))
-            prod = cursor3.fetchone()
-            pedido["itens"].append({
-                "produto_id": item["produto_id"],
-                "produto_nome": prod["nome"] if prod else "Desconhecido",
-                "quantidade": item["quantidade"],
-                "preco_unitario": item["preco_unitario"]
-            })
-        result.append(pedido)
-    return result
+def get_pedidos_usuario(usuario_id, limit=100):
+    return _listar_pedidos("p.usuario_id = ?", (usuario_id,), limit)
+
+
+def get_todos_pedidos(limit=100):
+    return _listar_pedidos(limit=limit)
+
 
 def relatorio_vendas():
     db = get_db()
-    cursor = db.cursor()
-
-    cursor.execute("SELECT COUNT(*) FROM pedidos")
-    total_pedidos = cursor.fetchone()[0]
-
-    cursor.execute("SELECT SUM(total) FROM pedidos")
-    faturamento = cursor.fetchone()[0]
-    if faturamento is None:
-        faturamento = 0
-
-    cursor.execute("SELECT COUNT(*) FROM pedidos WHERE status = 'pendente'")
-    pendentes = cursor.fetchone()[0]
-
-    cursor.execute("SELECT COUNT(*) FROM pedidos WHERE status = 'aprovado'")
-    aprovados = cursor.fetchone()[0]
-
-    cursor.execute("SELECT COUNT(*) FROM pedidos WHERE status = 'cancelado'")
-    cancelados = cursor.fetchone()[0]
+    total_pedidos = db.execute("SELECT COUNT(*) FROM pedidos").fetchone()[0]
+    faturamento = db.execute("SELECT COALESCE(SUM(total), 0) FROM pedidos").fetchone()[0]
+    pendentes = db.execute(
+        "SELECT COUNT(*) FROM pedidos WHERE status = ?", ("pendente",)
+    ).fetchone()[0]
+    aprovados = db.execute(
+        "SELECT COUNT(*) FROM pedidos WHERE status = ?", ("aprovado",)
+    ).fetchone()[0]
+    cancelados = db.execute(
+        "SELECT COUNT(*) FROM pedidos WHERE status = ?", ("cancelado",)
+    ).fetchone()[0]
 
     desconto = 0
     if faturamento > 10000:
@@ -269,46 +200,38 @@ def relatorio_vendas():
         "pedidos_pendentes": pendentes,
         "pedidos_aprovados": aprovados,
         "pedidos_cancelados": cancelados,
-        "ticket_medio": round(faturamento / total_pedidos, 2) if total_pedidos > 0 else 0
+        "ticket_medio": round(faturamento / total_pedidos, 2) if total_pedidos else 0,
     }
 
+
 def atualizar_status_pedido(pedido_id, novo_status):
-    db = get_db()
-    cursor = db.cursor()
-
-    cursor.execute(
-        "UPDATE pedidos SET status = '" + novo_status + "' WHERE id = " + str(pedido_id)
+    cursor = get_db().execute(
+        "UPDATE pedidos SET status = ? WHERE id = ?", (novo_status, pedido_id)
     )
-    db.commit()
-    return True
+    get_db().commit()
+    return cursor.rowcount > 0
 
-def buscar_produtos(termo, categoria=None, preco_min=None, preco_max=None):
-    db = get_db()
-    cursor = db.cursor()
 
-    query = "SELECT * FROM produtos WHERE 1=1"
+def buscar_produtos(termo, categoria=None, preco_min=None, preco_max=None, limit=100):
+    clauses = []
+    params = []
     if termo:
-        query += " AND (nome LIKE '%" + termo + "%' OR descricao LIKE '%" + termo + "%')"
+        clauses.append("(nome LIKE ? OR descricao LIKE ?)")
+        search = f"%{termo}%"
+        params.extend((search, search))
     if categoria:
-        query += " AND categoria = '" + categoria + "'"
-    if preco_min:
-        query += " AND preco >= " + str(preco_min)
-    if preco_max:
-        query += " AND preco <= " + str(preco_max)
+        clauses.append("categoria = ?")
+        params.append(categoria)
+    if preco_min is not None:
+        clauses.append("preco >= ?")
+        params.append(preco_min)
+    if preco_max is not None:
+        clauses.append("preco <= ?")
+        params.append(preco_max)
 
-    cursor.execute(query)
-    rows = cursor.fetchall()
-    result = []
-    for row in rows:
-
-        result.append({
-            "id": row["id"],
-            "nome": row["nome"],
-            "descricao": row["descricao"],
-            "preco": row["preco"],
-            "estoque": row["estoque"],
-            "categoria": row["categoria"],
-            "ativo": row["ativo"],
-            "criado_em": row["criado_em"]
-        })
-    return result
+    sql = f"SELECT {_PRODUCT_COLUMNS} FROM produtos"
+    if clauses:
+        sql += " WHERE " + " AND ".join(clauses)
+    sql += " ORDER BY id LIMIT ?"
+    rows = get_db().execute(sql, (*params, limit)).fetchall()
+    return [_product_dict(row) for row in rows]
