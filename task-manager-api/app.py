@@ -1,34 +1,67 @@
-from flask import Flask
+"""Flask application composition and local development entry point."""
+
+import os
+from datetime import datetime
+
+from flask import Flask, jsonify
 from flask_cors import CORS
+
 from database import db
+from routes.report_routes import report_bp
 from routes.task_routes import task_bp
 from routes.user_routes import user_bp
-from routes.report_routes import report_bp
-import os, sys, json, datetime
 
-app = Flask(__name__)
 
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///tasks.db'
-app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-app.config['SECRET_KEY'] = 'super-secret-key-123'
+def _int_from_env(name, default):
+    try:
+        return int(os.environ.get(name, default))
+    except (TypeError, ValueError, OverflowError):
+        return default
 
-CORS(app)
-db.init_app(app)
 
-app.register_blueprint(task_bp)
-app.register_blueprint(user_bp)
-app.register_blueprint(report_bp)
+def create_app(config=None):
+    app = Flask(__name__)
+    app.config.from_mapping(
+        SECRET_KEY=os.environ.get("FLASK_SECRET_KEY"),
+        SQLALCHEMY_DATABASE_URI=os.environ.get("DATABASE_URI", "sqlite:///tasks.db"),
+        SQLALCHEMY_TRACK_MODIFICATIONS=False,
+        DEFAULT_PAGE_SIZE=_int_from_env("DEFAULT_PAGE_SIZE", 50),
+        MAX_PAGE_SIZE=_int_from_env("MAX_PAGE_SIZE", 100),
+    )
+    if config:
+        app.config.update(config)
 
-@app.route('/health')
-def health():
-    return {'status': 'ok', 'timestamp': str(datetime.datetime.now())}
+    db.init_app(app)
+    CORS(app)
 
-@app.route('/')
-def index():
-    return {'message': 'Task Manager API', 'version': '1.0'}
+    app.register_blueprint(task_bp)
+    app.register_blueprint(user_bp)
+    app.register_blueprint(report_bp)
 
-with app.app_context():
-    db.create_all()
+    @app.get("/health")
+    def health():
+        return jsonify({"status": "healthy", "timestamp": datetime.utcnow().isoformat()})
 
-if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    @app.get("/")
+    def index():
+        return jsonify({"message": "Task Manager API", "version": "1.0.0"})
+
+    @app.cli.command("init-db")
+    def initialize_database():
+        """Create missing tables in the configured database explicitly."""
+        with app.app_context():
+            db.create_all()
+        print("Database schema initialized")
+
+    return app
+
+
+app = create_app()
+
+
+if __name__ == "__main__":
+    app.run(
+        debug=os.environ.get("FLASK_DEBUG", "false").strip().lower() in {"1", "true", "yes"},
+        host=os.environ.get("FLASK_HOST", "127.0.0.1"),
+        port=_int_from_env("FLASK_PORT", 5000),
+    )
