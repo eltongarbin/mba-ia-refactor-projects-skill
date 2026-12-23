@@ -1,6 +1,11 @@
 """SQLite persistence functions for the store API."""
 
+import hashlib
+import secrets
+import time
+
 from database import get_db
+from werkzeug.security import check_password_hash, generate_password_hash
 
 
 _PRODUCT_COLUMNS = "id, nome, descricao, preco, estoque, categoria, ativo, criado_em"
@@ -82,20 +87,76 @@ def usuario_existe(user_id):
 
 
 def login_usuario(email, senha):
-    row = get_db().execute(
-        "SELECT id, nome, email, tipo FROM usuarios WHERE email = ? AND senha = ?",
-        (email, senha),
+    db = get_db()
+    row = db.execute(
+        "SELECT id, nome, email, tipo, senha, ativo FROM usuarios WHERE email = ?",
+        (email,),
     ).fetchone()
-    return dict(row) if row else None
+    if row is None:
+        return None
+
+    try:
+        password_matches = check_password_hash(row["senha"], senha)
+    except (TypeError, ValueError):
+        # Plaintext and malformed legacy values require the explicit migration;
+        # never fall back to comparing a submitted password with stored text.
+        password_matches = False
+
+    if not password_matches or row["ativo"] != 1:
+        return None
+    return {key: row[key] for key in ("id", "nome", "email", "tipo")}
 
 
-def criar_usuario(nome, email, senha, tipo="cliente"):
+def criar_usuario(nome, email, senha):
     cursor = get_db().execute(
-        "INSERT INTO usuarios (nome, email, senha, tipo) VALUES (?, ?, ?, ?)",
-        (nome, email, senha, tipo),
+        "INSERT INTO usuarios (nome, email, senha, tipo) VALUES (?, ?, ?, 'cliente')",
+        (nome, email, generate_password_hash(senha)),
     )
     get_db().commit()
     return cursor.lastrowid
+
+
+def criar_access_token(usuario_id, ttl_seconds):
+    if type(ttl_seconds) is not int or ttl_seconds <= 0:
+        raise ValueError("Token lifetime must be a positive integer")
+
+    token = secrets.token_urlsafe(32)
+    token_digest = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    now = int(time.time())
+    expires_at = now + ttl_seconds
+    get_db().execute(
+        "INSERT INTO auth_tokens (token_digest, usuario_id, expires_at, criado_em) "
+        "VALUES (?, ?, ?, ?)",
+        (token_digest, usuario_id, expires_at, now),
+    )
+    get_db().commit()
+    return token, expires_at
+
+
+def get_active_access_token(token):
+    if not isinstance(token, str) or not token or len(token) > 512:
+        return None
+    token_digest = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    row = get_db().execute(
+        "SELECT u.id, u.nome, u.email, u.tipo, t.token_digest "
+        "FROM auth_tokens AS t JOIN usuarios AS u ON u.id = t.usuario_id "
+        "WHERE t.token_digest = ? AND t.expires_at > ? AND t.revoked_at IS NULL "
+        "AND u.ativo = 1",
+        (token_digest, int(time.time())),
+    ).fetchone()
+    if row is None:
+        return None
+    return {key: row[key] for key in ("id", "nome", "email", "tipo", "token_digest")}
+
+
+def revogar_access_token(token_digest):
+    cursor = get_db().execute(
+        "UPDATE auth_tokens SET revoked_at = ? "
+        "WHERE token_digest = ? AND revoked_at IS NULL",
+        (int(time.time()), token_digest),
+    )
+    get_db().commit()
+    return cursor.rowcount == 1
 
 
 def inserir_pedido(usuario_id, total):

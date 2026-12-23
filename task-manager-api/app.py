@@ -7,6 +7,7 @@ from flask import Flask, jsonify
 from flask_cors import CORS
 
 from database import db
+from routes.auth import require_auth
 from routes.report_routes import report_bp
 from routes.task_routes import task_bp
 from routes.user_routes import user_bp
@@ -27,6 +28,7 @@ def create_app(config=None):
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
         DEFAULT_PAGE_SIZE=_int_from_env("DEFAULT_PAGE_SIZE", 50),
         MAX_PAGE_SIZE=_int_from_env("MAX_PAGE_SIZE", 100),
+        AUTH_TOKEN_TTL_SECONDS=max(1, _int_from_env("AUTH_TOKEN_TTL_SECONDS", 3600)),
     )
     if config:
         app.config.update(config)
@@ -43,6 +45,7 @@ def create_app(config=None):
         return jsonify({"status": "healthy", "timestamp": datetime.utcnow().isoformat()})
 
     @app.get("/")
+    @require_auth
     def index():
         return jsonify({"message": "Task Manager API", "version": "1.0.0"})
 

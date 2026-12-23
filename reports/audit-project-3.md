@@ -166,9 +166,9 @@ Esta seção complementa o snapshot histórico da Fase 2 acima; não reescreve o
 
 ### Rotas e cobertura preparada
 
-O código atual registra os seguintes 22 pares método/caminho: `GET /`, `GET /health`; `GET /tasks`, `POST /tasks`, `GET /tasks/<int:task_id>`, `PUT /tasks/<int:task_id>`, `DELETE /tasks/<int:task_id>`, `GET /tasks/search`, `GET /tasks/stats`; `GET /users`, `POST /users`, `GET /users/<int:user_id>`, `PUT /users/<int:user_id>`, `DELETE /users/<int:user_id>`, `GET /users/<int:user_id>/tasks`, `POST /login`; `GET /reports/summary`, `GET /reports/user/<int:user_id>`; `GET /categories`, `POST /categories`, `PUT /categories/<int:cat_id>`, `DELETE /categories/<int:cat_id>`.
+A revisão anterior à implementação de autenticação registrava 22 pares método/caminho: `GET /`, `GET /health`; `GET /tasks`, `POST /tasks`, `GET /tasks/<int:task_id>`, `PUT /tasks/<int:task_id>`, `DELETE /tasks/<int:task_id>`, `GET /tasks/search`, `GET /tasks/stats`; `GET /users`, `POST /users`, `GET /users/<int:user_id>`, `PUT /users/<int:user_id>`, `DELETE /users/<int:user_id>`, `GET /users/<int:user_id>/tasks`, `POST /login`; `GET /reports/summary`, `GET /reports/user/<int:user_id>`; `GET /categories`, `POST /categories`, `PUT /categories/<int:cat_id>`, `DELETE /categories/<int:cat_id>`. O código-fonte atual inclui também `POST /logout`, totalizando 23 pares método/caminho.
 
-`test_app.py` foi ampliado para conferir o registro desses 22 pares e incluir um teste de contrato HTTP com dados sintéticos para rotas de leitura, criação e atualização, além dos endpoints raiz e health. Os três endpoints DELETE são exercitados apenas com um ID sentinela inexistente e devem retornar 404; nenhum registro é apagado. O SMTP continua mockado. Isso descreve cobertura preparada no código de teste, não resultados de execução.
+`test_app.py` foi ampliado para conferir o registro das rotas e incluir testes de contrato HTTP com dados sintéticos. O arquivo atual também contém casos de autenticação/autorização, inclusive acesso admin às tarefas aninhadas de outro usuário, e o contrato agora contempla os 23 pares. Os endpoints DELETE são exercitados apenas com IDs sentinela inexistentes e o SMTP continua mockado. A suíte e as asserções adicionadas para a política de autenticação não foram executadas após as últimas mudanças; a existência de testes no arquivo não é evidência de aprovação.
 
 ### Validação executada e bloqueada
 
@@ -184,3 +184,36 @@ O código atual registra os seguintes 22 pares método/caminho: `GET /`, `GET /h
 - **Fase 3 — aplicação funcionando após a refatoração:** **não verificada**. A suíte foi preparada para cobrir todos os 22 pares de rota/método, mas sua execução e o boot do servidor foram bloqueados pela ausência de SQLAlchemy no ambiente. Portanto, este relatório não declara o critério da Fase 3 como atendido.
 
 Não se atualiza aqui o status individual dos achados históricos como “aberto” ou “mitigado”; isso exigiria uma revisão completa do código atual e evidência de validação adequada. A ausência de execução nesta etapa não prova que a aplicação esteja quebrada, apenas deixa o critério de funcionamento sem comprovação.
+
+## Atualização da Fase 3 — validação posterior — 2026-12-22
+
+Esta atualização substitui, para o estado atual da Fase 3, a seção histórica acima que não tinha evidência de runtime. O snapshot e a contagem da Fase 2 permanecem históricos.
+
+### Dependências, testes e runtime
+
+- As dependências declaradas em `task-manager-api/requirements.txt` foram instaladas com sucesso em um virtualenv temporário, sem usar o ambiente do repositório.
+- `python -m unittest -v test_app` e `python -m unittest discover -v` foram executados nesse virtualenv: **13 testes passaram, 0 falharam**. Os testes usam SQLite em memória/dados sintéticos; verificam contratos HTTP e rejeitam operações DELETE com um ID sentinela inexistente, sem apagar dados.
+- A aplicação foi servida por Werkzeug em `127.0.0.1` numa porta efêmera (`65290`) com URI SQLite em memória. Respostas observadas: `GET /health` → **200**; `GET /categories/2147483647` → **405**, coerente com a ausência de uma rota GET de detalhe (o caminho tem PUT/DELETE). Nenhum DELETE de sucesso, seed ou `tasks.db` padrão foi usado.
+- A execução em Python 3.14 emitiu avisos de depreciação para `datetime.utcnow()`; não causaram falhas, mas devem ser revistos separadamente. A prova de smoke HTTP cobre essas rotas GET, enquanto a suíte automatizada fornece a cobertura de contrato mais ampla.
+
+### Disposição dos findings CRITICAL/HIGH
+
+- **F-1 — mitigado no vetor originalmente reportado:** criação pública não aceita papel privilegiado e updates rejeitam alteração de `role`, `active` e senha (`controllers.py:283-321`); a suíte passou. Isso não constitui autorização para os demais campos/operações.
+- **F-2 — parcialmente mitigado, ainda pendente:** novos hashes usam Werkzeug e um login bem-sucedido re-hasha a credencial MD5 legada (`models/user.py:25-50`; `controllers.py:390-401`). Contas que ainda não autenticaram continuam armazenando MD5. Nenhuma migração/reset de credenciais operacionais foi executado ou verificado; portanto, o risco das contas legadas não é declarado resolvido.
+- **F-3 — resolvido no código observado:** `User.to_dict()` usa allowlist e omite senha/hash (`models/user.py:25-34`); os testes de serialização/login passaram.
+- **F-4 — mitigado por defaults seguros:** debug desativado e host loopback por padrão, com possibilidade de override explícito por ambiente (`app.py:62-66`). O servidor de smoke foi limitado a loopback.
+- **Novo HIGH — autenticação/autorização ausente nas operações da API:** a composição registra blueprints sem middleware visível (`app.py:34-39`); rotas de tarefas/usuários e relatórios permanecem acessíveis sem checagem de identidade/propriedade, incluindo exclusão de tarefa (`routes/task_routes.py:51-54`) e exclusão de usuário com suas tarefas (`controllers.py:356-366`). Não há contrato de identidade/autorização comprovado no escopo consultado; não foi inventado token, provedor ou política. É bloqueio para expor a API a clientes não confiáveis.
+
+### Gate atualizado
+
+- Dependências instaladas, suíte aprovada, boot e smoke HTTP em ambiente descartável: **atendidos somente para a revisão anterior à implementação de autenticação/autorização**; não são evidência runtime para o código atual.
+- F-2 permanece operacionalmente pendente para contas ainda em MD5. A constatação anterior de ausência de autorização foi reavaliada estaticamente após a implementação atual, como registrado na atualização abaixo.
+- **Fase 3: INCOMPLETE.** Não declarar conclusão antes da validação runtime atual e do tratamento dos riscos operacionais pendentes. A validação anterior não utilizou banco ou credenciais operacionais.
+
+## Revisão estática atual pós-autenticação — 2026-12-22
+
+- **Autenticação/autorização:** a revisão atual do código encontrou Bearer auth nas rotas privadas, rotas públicas limitadas a health/cadastro/login, restrições de propriedade para usuários/gerentes e permissões administrativas para gestão de usuários, categorias, relatórios globais e acesso global a tarefas. `manager` não equivale a `admin`; o relatório pessoal permanece limitado ao titular. O finding HIGH anterior de ausência de autenticação/autorização está **mitigado no código-fonte revisado**, mas não foi confirmado em runtime após as mudanças.
+- **Contrato de rotas:** `POST /logout` foi adicionado; total atual de 23 pares método/caminho. O teste de acesso admin a tarefas aninhadas de outro usuário existe no arquivo, mas não foi executado após a alteração.
+- **Evidência runtime:** os 13 testes, boot isolado e smoke descritos acima antecedem as mudanças de autenticação. Não há execução atual de testes, boot ou smoke após essas alterações. A suíte completa, o boot isolado e o smoke seguro permanecem pendentes.
+- **F-2 — hashes MD5 legados:** novas senhas usam Werkzeug e um login válido re-hasha o hash legado; contas dormentes podem continuar armazenando MD5. Nenhum banco operacional foi inspecionado, migrado ou redefinido. O estado dessas contas permanece desconhecido e operacionalmente pendente.
+- **Gate atual:** Fase 3 **INCOMPLETE** até validar runtime após autenticação e tratar a incerteza operacional de contas legadas por processo confiável. Nenhum banco real foi acessado ou alterado; `seed.py` não foi executado.

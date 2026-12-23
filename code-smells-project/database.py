@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
     email TEXT,
     senha TEXT,
     tipo TEXT DEFAULT 'cliente',
+    ativo INTEGER NOT NULL DEFAULT 1,
     criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE IF NOT EXISTS pedidos (
@@ -29,6 +30,18 @@ CREATE TABLE IF NOT EXISTS pedidos (
     total REAL,
     criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS auth_tokens (
+    token_digest TEXT PRIMARY KEY,
+    usuario_id INTEGER NOT NULL,
+    expires_at INTEGER NOT NULL,
+    revoked_at INTEGER,
+    criado_em INTEGER NOT NULL,
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+);
+CREATE INDEX IF NOT EXISTS idx_auth_tokens_usuario_id
+    ON auth_tokens (usuario_id);
+CREATE INDEX IF NOT EXISTS idx_auth_tokens_expires_at
+    ON auth_tokens (expires_at);
 CREATE TABLE IF NOT EXISTS itens_pedido (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     pedido_id INTEGER,
@@ -61,6 +74,13 @@ def init_db():
     """Create the schema explicitly; opening a connection never seeds data."""
     db = get_db()
     db.executescript(_SCHEMA)
+    user_columns = {
+        row["name"] for row in db.execute("PRAGMA table_info(usuarios)").fetchall()
+    }
+    if "ativo" not in user_columns:
+        db.execute(
+            "ALTER TABLE usuarios ADD COLUMN ativo INTEGER NOT NULL DEFAULT 1"
+        )
     db.commit()
 
 

@@ -7,7 +7,7 @@ async function findActiveCourse(db, courseId) {
 
 async function findUserByEmail(db, email) {
     return db.get(
-        'SELECT id, name, email, pass FROM users WHERE email = ?',
+        'SELECT id, name, email, pass, role, is_active FROM users WHERE email = ?',
         [email],
     );
 }
@@ -18,6 +18,33 @@ async function createUser(db, { name, email, passwordHash }) {
         [name, email, passwordHash],
     );
     return result.lastID;
+}
+
+async function createAuthSession(db, tokenDigest, userId, expiresAt) {
+    await db.run(
+        'INSERT INTO auth_sessions (token_digest, user_id, expires_at) VALUES (?, ?, ?)',
+        [tokenDigest, userId, expiresAt],
+    );
+}
+
+async function findActiveSessionUser(db, tokenDigest, now) {
+    return db.get(`
+        SELECT u.id, u.name, u.email, u.role
+        FROM auth_sessions s
+        INNER JOIN users u ON u.id = s.user_id
+        WHERE s.token_digest = ?
+          AND s.revoked_at IS NULL
+          AND s.expires_at > ?
+          AND u.is_active = 1
+          AND u.role IN ('user', 'admin')
+    `, [tokenDigest, now]);
+}
+
+async function revokeAuthSession(db, tokenDigest, revokedAt) {
+    await db.run(
+        'UPDATE auth_sessions SET revoked_at = ? WHERE token_digest = ? AND revoked_at IS NULL',
+        [revokedAt, tokenDigest],
+    );
 }
 
 async function createEnrollment(db, userId, courseId) {
@@ -113,10 +140,13 @@ async function getFinancialReport(db, { limit, offset, studentLimit }) {
 
 module.exports = {
     createAuditEntry,
+    createAuthSession,
     createEnrollment,
     createPayment,
     createUser,
     findActiveCourse,
+    findActiveSessionUser,
     findUserByEmail,
     getFinancialReport,
+    revokeAuthSession,
 };

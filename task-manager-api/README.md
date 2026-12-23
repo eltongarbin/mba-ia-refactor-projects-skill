@@ -34,12 +34,16 @@ Coleções pagináveis aceitam `limit` e `offset`; o padrão é `limit=50` e `of
 
 Exemplo: `GET /tasks?limit=25&offset=25`.
 
-## Contrato e limitações de segurança
+## Autenticação e autorização
 
-- Rotas, caminhos e métodos HTTP existentes são mantidos. Respostas públicas de usuário não incluem senha/hash; o login não emite token demonstrativo.
-- Criação pública de usuário não permite atribuir papéis privilegiados. Atualizações públicas de `role`, `active` ou senha retornam HTTP 403, pois o projeto não implementa autenticação/autorização que permita proteger essas operações.
-- A ausência de middleware de autenticação/autorização para as demais rotas permanece um risco. Esta aplicação é um projeto de demonstração/desafio e não deve ser considerada pronta para produção.
-- Entradas numéricas/paginação inválidas e JSON ausente ou inválido em `PUT /categories/<id>` retornam HTTP 400.
+- `GET /health`, `POST /users` (registro) e `POST /login` são os únicos endpoints públicos. A raiz (`GET /`) e as demais rotas exigem autenticação Bearer.
+- O registro público sempre cria contas `user`; tentativas de registrar `admin` ou `manager` são rejeitadas. A criação e alteração de papéis deve ocorrer por um fluxo administrativo autenticado.
+- O login retorna um token opaco aleatório. O banco guarda somente o SHA-256 do token, a conta associada, datas de criação/expiração e estado de revogação. Configure `AUTH_TOKEN_TTL_SECONDS` para ajustar a validade (padrão: 3600 segundos). Envie o valor bruto em `Authorization: Bearer <token>` e use `POST /logout` para revogar a sessão.
+- Cada requisição protegida confere validade, expiração, revogação e estado atual da conta. Alterações administrativas de senha, papel ou estado ativo revogam os tokens existentes. Conta inativa, token ausente, inválido, expirado ou revogado resulta em HTTP 401; HTTP 403 fica reservado a uma conta ativa e autenticada sem o papel/permissão necessária.
+- Usuários comuns e `manager` veem e alteram somente suas próprias tarefas; o `user_id` fornecido pelo cliente é ignorado para determinar o proprietário. Administradores podem consultar tarefas globalmente, inclusive pela rota de tarefas aninhada `/users/<id>/tasks`. O relatório pessoal `/reports/user/<id>` só permite acesso ao próprio titular.
+- Diretório e gerenciamento de usuários, relatório global e todas as operações de categorias são exclusivos de `admin`. `manager` não equivale a `admin`. O endpoint `GET /users/<id>` permite ao titular consultar seu próprio perfil, além do acesso administrativo.
+- Senhas novas continuam usando hashing do Werkzeug. Hashes MD5 legados são atualizados para o formato atual apenas após uma autenticação bem-sucedida. Contas dormentes que não consigam autenticar devem passar por recuperação/reinscrição com verificação de titularidade por um administrador, sem reativação baseada apenas em uma solicitação pública; tarefas só devem ser reassociadas após essa verificação. A migração de todos os hashes/contas existentes não foi verificada nem deve ser presumida.
+- Entradas numéricas/paginação inválidas e JSON ausente ou inválido em `PUT /categories/<id>` retornam HTTP 400. A aplicação continua sendo um projeto de demonstração e requer revisão operacional antes de produção, incluindo provisionamento seguro dos administradores e uma migração de esquema planejada para a nova tabela de tokens.
 
 ## Testes
 

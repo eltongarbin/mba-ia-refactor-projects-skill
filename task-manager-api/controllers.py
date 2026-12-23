@@ -7,9 +7,11 @@ from sqlalchemy import and_, case, func, or_
 from sqlalchemy.orm import joinedload
 
 from database import db
+from models.auth_token import AuthToken
 from models.category import Category
 from models.task import Task
 from models.user import User
+from services.auth_service import issue_token, revoke_token, revoke_user_tokens
 
 VALID_STATUSES = {"pending", "in_progress", "done", "cancelled"}
 VALID_ROLES = {"user", "admin", "manager"}
@@ -136,10 +138,13 @@ def _task_dict(task, *, include_names=False, include_overdue=True):
     return result
 
 
-def list_tasks(limit, offset):
-    total = Task.query.count()
+def list_tasks(limit, offset, owner_id=None):
+    query = Task.query
+    if owner_id is not None:
+        query = query.filter(Task.user_id == owner_id)
+    total = query.count()
     tasks = (
-        Task.query.options(joinedload(Task.user), joinedload(Task.category))
+        query.options(joinedload(Task.user), joinedload(Task.category))
         .order_by(Task.id)
         .offset(offset)
         .limit(limit)
@@ -148,14 +153,19 @@ def list_tasks(limit, offset):
     return [_task_dict(task, include_names=True) for task in tasks], total
 
 
-def get_task(task_id):
-    task = db.session.get(Task, task_id)
+def get_task(task_id, owner_id=None):
+    query = Task.query.filter(Task.id == task_id)
+    if owner_id is not None:
+        query = query.filter(Task.user_id == owner_id)
+    task = query.first()
     if task is None:
         return _error("Task não encontrada", 404)
     return _task_dict(task), 200
 
 
-def create_task(data):
+def create_task(data, owner_id=None):
+    if owner_id is not None and isinstance(data, dict):
+        data = {**data, "user_id": owner_id}
     values, error = _parse_task_payload(data, partial=False)
     if error:
         return _error(error, 400)
@@ -168,10 +178,15 @@ def create_task(data):
         return _commit_error("Erro ao criar task")
 
 
-def update_task(task_id, data):
-    task = db.session.get(Task, task_id)
+def update_task(task_id, data, owner_id=None):
+    query = Task.query.filter(Task.id == task_id)
+    if owner_id is not None:
+        query = query.filter(Task.user_id == owner_id)
+    task = query.first()
     if task is None:
         return _error("Task não encontrada", 404)
+    if owner_id is not None and isinstance(data, dict) and "user_id" in data:
+        data = {**data, "user_id": owner_id}
     values, error = _parse_task_payload(data, partial=True)
     if error or not values:
         return _error(error or "Dados inválidos", 400)
@@ -185,8 +200,11 @@ def update_task(task_id, data):
         return _commit_error("Erro ao atualizar")
 
 
-def delete_task(task_id):
-    task = db.session.get(Task, task_id)
+def delete_task(task_id, owner_id=None):
+    query = Task.query.filter(Task.id == task_id)
+    if owner_id is not None:
+        query = query.filter(Task.user_id == owner_id)
+    task = query.first()
     if task is None:
         return _error("Task não encontrada", 404)
     try:
@@ -197,8 +215,10 @@ def delete_task(task_id):
         return _commit_error("Erro ao deletar")
 
 
-def search_tasks(filters, limit, offset):
+def search_tasks(filters, limit, offset, owner_id=None):
     query = Task.query
+    if owner_id is not None:
+        query = query.filter(Task.user_id == owner_id)
     text = filters.get("q", "")
     status = filters.get("status", "")
     if text:
@@ -210,7 +230,7 @@ def search_tasks(filters, limit, offset):
         query = query.filter(Task.status == status)
     if filters.get("priority") is not None:
         query = query.filter(Task.priority == filters["priority"])
-    if filters.get("user_id") is not None:
+    if owner_id is None and filters.get("user_id") is not None:
         query = query.filter(Task.user_id == filters["user_id"])
 
     total = query.count()
@@ -218,13 +238,16 @@ def search_tasks(filters, limit, offset):
     return [task.to_dict() for task in tasks], total
 
 
-def task_stats():
+def task_stats(owner_id=None):
+    query = Task.query
+    if owner_id is not None:
+        query = query.filter(Task.user_id == owner_id)
     grouped = dict(
-        db.session.query(Task.status, func.count(Task.id)).group_by(Task.status).all()
+        query.with_entities(Task.status, func.count(Task.id)).group_by(Task.status).all()
     )
-    total = Task.query.count()
+    total = query.count()
     cutoff = datetime.utcnow()
-    overdue = Task.query.filter(
+    overdue = query.filter(
         Task.due_date.isnot(None),
         Task.due_date < cutoff,
         Task.status.notin_(["done", "cancelled"]),
@@ -315,10 +338,6 @@ def update_user(user_id, data):
         return _error("Usuário não encontrado", 404)
     if not isinstance(data, dict) or not data:
         return _error("Dados inválidos", 400)
-    if "role" in data or "active" in data:
-        return _error("Não é permitido alterar role ou active sem autorização", 403)
-    if "password" in data:
-        return _error("Não é permitido alterar senha sem autenticação", 403)
 
     changes = {}
     if "name" in data:
@@ -338,15 +357,27 @@ def update_user(user_id, data):
         if not isinstance(password, str) or len(password) < 4:
             return _error("Senha muito curta", 400)
         changes["password"] = password
+    if "role" in data:
+        role = data["role"]
+        if not isinstance(role, str) or role not in VALID_ROLES:
+            return _error("Role inválido", 400)
+        changes["role"] = role
+    if "active" in data:
+        if not isinstance(data["active"], bool):
+            return _error("Status active inválido", 400)
+        changes["active"] = data["active"]
     if not changes:
         return _error("Dados inválidos", 400)
 
+    sensitive_change = any(field in changes for field in ("password", "role", "active"))
     for field, value in changes.items():
         if field == "password":
             user.set_password(value)
         else:
             setattr(user, field, value)
     try:
+        if sensitive_change:
+            revoke_user_tokens(user.id)
         db.session.commit()
         return user.to_dict(), 200
     except Exception:
@@ -358,6 +389,7 @@ def delete_user(user_id):
     if user is None:
         return _error("Usuário não encontrado", 404)
     try:
+        AuthToken.query.filter_by(user_id=user_id).delete(synchronize_session=False)
         Task.query.filter_by(user_id=user_id).delete(synchronize_session=False)
         db.session.delete(user)
         db.session.commit()
@@ -391,14 +423,32 @@ def login(data):
     if user is None or not user.check_password(password):
         return _error("Credenciais inválidas", 401)
     if not user.active:
-        return _error("Usuário inativo", 403)
+        return _error("Credenciais inválidas", 401)
     if user.password_needs_rehash():
         user.set_password(password)
         try:
             db.session.commit()
         except Exception:
             return _commit_error("Erro ao atualizar credencial")
-    return {"message": "Login realizado com sucesso", "user": user.to_dict()}, 200
+    try:
+        raw_token = issue_token(user.id)
+    except Exception:
+        return _commit_error("Erro ao criar sessão")
+    return {
+        "message": "Login realizado com sucesso",
+        "token": raw_token,
+        "token_type": "Bearer",
+        "user": user.to_dict(),
+    }, 200
+
+
+def logout(token_id):
+    try:
+        if not revoke_token(token_id):
+            return _error("Token inválido", 401)
+        return {"message": "Logout realizado com sucesso"}, 200
+    except Exception:
+        return _commit_error("Erro ao encerrar sessão")
 
 
 def summary_report(limit, offset):

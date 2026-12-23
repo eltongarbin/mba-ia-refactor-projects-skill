@@ -2,8 +2,9 @@
 
 import math
 import sqlite3
+from datetime import datetime, timezone
 
-from flask import current_app, jsonify, request
+from flask import current_app, g, jsonify, request
 
 import models
 import services
@@ -125,6 +126,8 @@ def listar_usuarios():
 
 
 def buscar_usuario(id):
+    if g.current_user["tipo"] != "admin" and id != g.current_user["id"]:
+        return jsonify({"erro": "Usuário não encontrado"}), 404
     usuario = models.get_usuario_por_id(id)
     if usuario:
         return jsonify({"dados": usuario, "sucesso": True}), 200
@@ -156,22 +159,37 @@ def login():
 
     usuario = models.login_usuario(email, senha)
     if usuario:
-        return jsonify({"dados": usuario, "sucesso": True, "mensagem": "Login OK"}), 200
+        ttl_seconds = current_app.config["AUTH_TOKEN_TTL_SECONDS"]
+        access_token, expires_at = models.criar_access_token(usuario["id"], ttl_seconds)
+        expires_at_iso = datetime.fromtimestamp(
+            expires_at, tz=timezone.utc
+        ).isoformat().replace("+00:00", "Z")
+        return jsonify({
+            "dados": usuario,
+            "sucesso": True,
+            "mensagem": "Login OK",
+            "access_token": access_token,
+            "token_type": "Bearer",
+            "expires_at": expires_at_iso,
+        }), 200
     return jsonify({"erro": "Email ou senha inválidos", "sucesso": False}), 401
 
 
+def logout():
+    models.revogar_access_token(g.auth_token_digest)
+    return jsonify({"sucesso": True, "mensagem": "Logout OK"}), 200
+
+
 def criar_pedido():
+
     dados = _json_object()
     if dados is None:
         return jsonify({"erro": "Dados inválidos"}), 400
-    usuario_id = dados.get("usuario_id")
     itens = dados.get("itens", [])
-    if not usuario_id:
-        return jsonify({"erro": "Usuario ID é obrigatório"}), 400
     if not itens:
         return jsonify({"erro": "Pedido deve ter pelo menos 1 item"}), 400
     try:
-        resultado = services.criar_pedido(usuario_id, itens)
+        resultado = services.criar_pedido(g.current_user["id"], itens)
     except services.OrderValidationError as error:
         return jsonify({"erro": str(error), "sucesso": False}), 400
 
@@ -183,6 +201,8 @@ def criar_pedido():
 
 
 def listar_pedidos_usuario(usuario_id):
+    if g.current_user["tipo"] != "admin" and usuario_id != g.current_user["id"]:
+        return jsonify({"erro": "Usuário não encontrado"}), 404
     return jsonify({"dados": models.get_pedidos_usuario(usuario_id), "sucesso": True}), 200
 
 
@@ -224,6 +244,7 @@ def index():
             "usuarios": "/usuarios",
             "pedidos": "/pedidos",
             "login": "/login",
+            "logout": "/logout",
             "relatorios": "/relatorios/vendas",
             "health": "/health",
         },

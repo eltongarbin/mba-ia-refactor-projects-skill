@@ -90,7 +90,9 @@ class Database {
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     name TEXT NOT NULL,
                     email TEXT NOT NULL UNIQUE,
-                    pass TEXT NOT NULL
+                    pass TEXT NOT NULL,
+                    role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
+                    is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1))
                 );
                 CREATE TABLE IF NOT EXISTS courses (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -118,11 +120,36 @@ class Database {
                     details TEXT NOT NULL,
                     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
                 );
+                CREATE TABLE IF NOT EXISTS auth_sessions (
+                    token_digest TEXT PRIMARY KEY CHECK (length(token_digest) = 64),
+                    user_id INTEGER NOT NULL REFERENCES users(id),
+                    expires_at INTEGER NOT NULL,
+                    revoked_at INTEGER,
+                    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+                );
                 CREATE INDEX IF NOT EXISTS idx_enrollments_course_id_id
                     ON enrollments(course_id, id DESC);
                 CREATE INDEX IF NOT EXISTS idx_payments_status_enrollment
                     ON payments(status, enrollment_id);
+                CREATE INDEX IF NOT EXISTS idx_auth_sessions_user_id
+                    ON auth_sessions(user_id, expires_at);
             `);
+
+            const userColumns = await db.all('PRAGMA table_info(users)');
+            if (!userColumns.some((column) => column.name === 'role')) {
+                await db.exec(`
+                    ALTER TABLE users
+                    ADD COLUMN role TEXT NOT NULL DEFAULT 'user'
+                    CHECK (role IN ('user', 'admin'))
+                `);
+            }
+            if (!userColumns.some((column) => column.name === 'is_active')) {
+                await db.exec(`
+                    ALTER TABLE users
+                    ADD COLUMN is_active INTEGER NOT NULL DEFAULT 1
+                    CHECK (is_active IN (0, 1))
+                `);
+            }
 
             if (seedDatabase) {
                 await db.run(

@@ -17,7 +17,7 @@ async function createApp(options = {}) {
 
     const app = express();
     app.disable('x-powered-by');
-    app.use(express.json({ limit: '16kb' }));
+    app.set('trust proxy', config.trustProxyHops);
     app.use('/api', createApiRouter({
         db,
         config,

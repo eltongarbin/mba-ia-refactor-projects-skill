@@ -1,49 +1,54 @@
 # Auditoria Arquitetural — code-smells-project
 
-- **Status:** Fase 2 concluída; Fase 3 posteriormente implementada e validada (evidências separadas ao final deste relatório).
-- **Baseline da Fase 2:** auditoria estática da revisão original, sem modificações de aplicação durante aquela fase; contagens e findings abaixo permanecem históricos.
-- **Revisão/branch:** `work/refactor-arch-challenge` (revisão atual do checkout; sem SHA registrado neste relatório).
-- **Escopo:** `app.py`, `controllers.py`, `models.py`, `database.py`, `requirements.txt` e `README.md` do projeto.
-- **Stack:** Python (versão do runtime não declarada), Flask 3.1.1, Flask-CORS 5.0.1; persistência SQLite via biblioteca padrão `sqlite3`. Não há ORM declarado no manifesto examinado.
+- **Status atual:** Fase 3 **INCOMPLETE**. A revisão estática confirma autenticação/autorização, hash para novas senhas e migração explícita no código. Nenhum banco operacional foi inspecionado ou migrado; nenhuma suíte, boot ou smoke foi executado após as mudanças atuais.
+- **Baseline da Fase 2:** auditoria estática da revisão original, sem modificações de aplicação durante aquela fase; concluída. As contagens e findings da seção histórica abaixo descrevem somente o código anterior, não o estado atual.
+- **Revisão/branch:** `main`, HEAD `3800f2c`; o checkout contém alterações staged no projeto e neste relatório. A análise atual considera o conteúdo dessas alterações no checkout, não apenas o commit HEAD.
+- **Escopo atual:** `app.py`, `routes.py`, `controllers.py`, `services.py`, `models.py`, `database.py`, `password_migrations.py`, `requirements.txt`, `README.md` e `test_app.py`.
+- **Stack declarada:** Python 3.10 ou superior (README), Flask 3.1.1, Flask-CORS 5.0.1 e Werkzeug 3.1.9; persistência SQLite via biblioteca padrão `sqlite3`. O runtime instalado não foi verificado nesta revisão. Não há ORM declarado no manifesto examinado.
 - **Domínio:** API de e-commerce para produtos, usuários, autenticação, pedidos e relatório de vendas.
-- **Arquivos examinados:** 6 arquivos listados no escopo.
-- **Testes/boot na Fase 2:** a busca por nomes tracked contendo `test`/`tests` não retornou correspondências; isso não provava que não existiam testes fora desse padrão. Nenhum comando de teste ou boot foi executado naquela fase. O README original descrevia execução Flask, e o entrypoint original chamava `get_db()` antes de iniciar o servidor. A Fase 3 acrescentou testes; resultados runtime estão documentados separadamente abaixo.
+- **Arquivos examinados:** 10 arquivos do escopo atual.
+- **Testes/boot atuais:** não executados nesta revisão. `test_app.py` contém 23 métodos de teste e configura bancos SQLite temporários; a presença dos testes não constitui resultado runtime. Evidências runtime históricas anteriores à autenticação atual estão separadas no fim do relatório.
 
-## Arquitetura atual e fluxo de requisição
+## Arquitetura e fluxo atuais (revisão estática)
 
-- `app.py` cria a aplicação Flask, configura CORS, registra as rotas e também implementa diretamente as rotas de índice e administração. Também fixa configurações de execução no módulo.
-- `controllers.py` atua como handler HTTP, mas agrega leitura/validação de payload, decisões de negócio, chamadas a modelos, serialização, `print` de eventos e captura ampla de exceções.
-- `models.py` concentra queries SQLite e serialização de linhas, mas também contém orquestração do caso de uso de pedido e cálculos de relatório. SQL é montado por concatenação em várias funções.
-- `database.py` guarda uma conexão global mutável, abre o arquivo relativo `loja.db`, cria tabelas e insere dados iniciais quando a conexão é aberta pela primeira vez.
-- Fluxo representativo: `POST /pedidos` → `controllers.criar_pedido()` lê e verifica parte do payload → `models.criar_pedido()` consulta produtos, calcula total, grava pedido/itens e atualiza estoque → `get_db()` retorna a conexão global → controller serializa a resposta. A fronteira HTTP, a regra de domínio e a coordenação transacional não estão isoladas.
-- `POST /admin/query` é ainda mais direto: a própria função de rota em `app.py` lê o SQL do corpo e executa-o na conexão.
-- O inventário abaixo é derivado da inscrição de rotas e handlers. Não constitui evidência de boot ou teste em runtime. Não foi encontrado middleware/decorator de autenticação/autorização nas rotas/handlers examinados; trate essa constatação como limitada ao código inspecionado.
+- `app.py` é a factory/composition root Flask, configura CORS e registra o Blueprint. `INITIALIZE_DATABASE` é `False` por padrão; o schema não é criado ao abrir conexão nem no startup padrão. A inicialização é explícita via `flask --app app init-db` (ou configuração explícita da factory).
+- `routes.py` declara as rotas e o middleware `before_request`: somente `GET /health`, `POST /usuarios` e `POST /login` são públicos; as demais rotas requerem Bearer token ativo. `admin_required` protege as operações administrativas, e os controllers verificam propriedade nos recursos de usuário/pedido aplicáveis.
+- `controllers.py` valida dados de transporte e mapeia os resultados para respostas HTTP. `services.py` concentra a regra/transação de criação de pedidos. `models.py` contém persistência SQLite e serialização allowlist; parte de relatórios e validações permanece fora do serviço, portanto a separação MVC é incremental.
+- `database.py` associa a conexão SQLite ao contexto Flask (`g`) e a fecha no teardown. As queries examinadas em `models.py` usam placeholders e parâmetros. A factory não insere dados de exemplo.
+- Fluxo representativo: `POST /pedidos` → middleware valida token e estabelece `g.current_user` → controller deriva a identidade do usuário autenticado e valida o payload → serviço agrupa linhas repetidas, valida quantidades/estoque e executa as escritas numa transação `BEGIN IMMEDIATE` → modelos persistem pedido/itens/estoque. Essa descrição é estática; não foi exercitada em runtime nesta revisão.
+- `/admin/reset-db` e `/admin/query` passam primeiro pela exigência de Bearer token e depois retornam 410 fixo. O handler de desativação não lê o corpo nem acessa o banco. Não foram chamadas durante esta revisão.
+- O inventário atual abaixo deriva do código-fonte e não prova o comportamento em runtime. Os achados e a tabela de inventário do baseline original são históricos; não descrevem as rotas atuais.
 
-## Inventário de rotas (contrato observado no código-fonte)
+## Inventário atual de rotas (derivado estaticamente)
 
-| Método | Caminho | Handler | Resposta/status evidenciados no código | Mutação/perigo/autorização |
-|---|---|---|---|---|
-| GET | `/` | `app.index` | 200, objeto com mensagem, versão e mapa de endpoints | Leitura; sem autorização observada |
-| GET | `/produtos` | `controllers.listar_produtos` | 200 `{dados, sucesso}`; exceção → 500 com texto da exceção | Leitura sem limite/paginação; sem autorização observada |
-| GET | `/produtos/busca` | `controllers.buscar_produtos` | 200 `{dados, total, sucesso}`; erro de conversão/query → 500 | Leitura; filtros vêm da query string; sem autorização observada |
-| GET | `/produtos/<int:id>` | `controllers.buscar_produto` | 200 `{dados, sucesso}` ou 404; exceção → 500 | Leitura; sem autorização observada |
-| POST | `/produtos` | `controllers.criar_produto` | 201 `{dados: {id}, sucesso, mensagem}`; validação → 400; exceção → 500 | Cria produto; sem autorização observada |
-| PUT | `/produtos/<int:id>` | `controllers.atualizar_produto` | 200 ou 404/400; exceção → 500 | Atualiza produto; sem autorização observada |
-| DELETE | `/produtos/<int:id>` | `controllers.deletar_produto` | 200 ou 404; exceção → 500 | Exclui produto; sem autorização observada |
-| GET | `/usuarios` | `controllers.listar_usuarios` | 200 `{dados, sucesso}`; exceção → 500 | Retorna registros de usuário; inclui campo sensível, ver F-4; sem autorização observada |
-| GET | `/usuarios/<int:id>` | `controllers.buscar_usuario` | 200 `{dados, sucesso}` ou 404; exceção → 500 | Retorna registro de usuário; inclui campo sensível, ver F-4; sem autorização observada |
-| POST | `/usuarios` | `controllers.criar_usuario` | 201 `{dados: {id}, sucesso}`; validação → 400; exceção → 500 | Cria usuário; credencial é persistida em texto puro, ver F-5; sem autorização observada |
-| POST | `/login` | `controllers.login` | 200 `{dados, sucesso, mensagem}` ou 401; campos ausentes → 400; exceção → 500 | Autentica por comparação direta no banco; SQL interpolado, ver F-3; armazenamento em texto puro, ver F-5; sem limitação observada |
-| POST | `/pedidos` | `controllers.criar_pedido` | 201 `{dados, sucesso, mensagem}`; erros de regra → 400; exceção → 500 | Cria pedido/itens e altera estoque; aceita IDs fornecidos pelo cliente; sem autorização observada |
-| GET | `/pedidos` | `controllers.listar_todos_pedidos` | 200 `{dados, sucesso}`; exceção → 500 | Retorna todos os pedidos sem paginação; consulta N+1, ver F-8; sem autorização observada |
-| GET | `/pedidos/usuario/<int:usuario_id>` | `controllers.listar_pedidos_usuario` | 200 `{dados, sucesso}`; exceção → 500 | Retorna pedidos para ID informado, sem paginação; consulta N+1, ver F-8; sem verificação de propriedade observada |
-| PUT | `/pedidos/<int:pedido_id>/status` | `controllers.atualizar_status_pedido` | 200; status fora da lista → 400; exceção → 500 | Altera status; não verifica autorização/estado anterior no código examinado |
-| GET | `/relatorios/vendas` | `controllers.relatorio_vendas` | 200 `{dados, sucesso}`; exceção → 500 | Agregados de vendas; sem autorização observada |
-| GET | `/health` | `controllers.health_check` | 200 com status, contagens e metadados; exceção → 500 com detalhes | Expõe detalhes internos e configuração sensível, ver F-11; sem autorização observada |
-| POST | `/admin/reset-db` | `app.reset_database` | 200 `{mensagem, sucesso}` | Exclui todos os itens, pedidos, produtos e usuários; sem autorização observada; não executar |
-| POST | `/admin/query` | `app.executar_query` | Sem SQL → 400; SELECT → 200 `{dados, sucesso}`; demais comandos → commit e 200; exceção → 500 com texto | Executa SQL recebido do cliente, incluindo escrita; sem autorização observada; não executar |
+O middleware global exige Bearer token ativo em todas as rotas, exceto `GET /health`, `POST /usuarios` e `POST /login`. Respostas e permissões abaixo são expectativas derivadas da implementação, não resultados runtime desta revisão.
 
-## Achados (maior severidade primeiro)
+| Método | Caminho | Handler | Acesso/efeito observado no código |
+|---|---|---|---|
+| GET | `/` | `controllers.index` | Bearer requerido; leitura do índice da API. |
+| GET | `/produtos` | `controllers.listar_produtos` | Bearer requerido; leitura limitada a 100 por padrão. |
+| GET | `/produtos/busca` | `controllers.buscar_produtos` | Bearer requerido; busca com filtros e limite padrão 100. |
+| GET | `/produtos/<int:id>` | `controllers.buscar_produto` | Bearer requerido; leitura de produto. |
+| POST | `/produtos` | `controllers.criar_produto` | Bearer + admin; cria produto. |
+| PUT | `/produtos/<int:id>` | `controllers.atualizar_produto` | Bearer + admin; atualiza produto. |
+| DELETE | `/produtos/<int:id>` | `controllers.deletar_produto` | Bearer + admin; exclui produto. |
+| GET | `/usuarios` | `controllers.listar_usuarios` | Bearer + admin; retorna serialização pública sem senha/hash. |
+| GET | `/usuarios/<int:id>` | `controllers.buscar_usuario` | Bearer; somente o próprio usuário ou admin. |
+| POST | `/usuarios` | `controllers.criar_usuario` | Público; cria conta ativa com papel `cliente` e senha com hash. |
+| POST | `/login` | `controllers.login` | Público; valida credenciais com `check_password_hash` e emite token. |
+| POST | `/logout` | `controllers.logout` | Bearer requerido; revoga o token atual. |
+| POST | `/pedidos` | `controllers.criar_pedido` | Bearer requerido; usa a identidade autenticada, não o `usuario_id` do corpo. |
+| GET | `/pedidos` | `controllers.listar_todos_pedidos` | Bearer + admin; listagem limitada por padrão a 100 pedidos. |
+| GET | `/pedidos/usuario/<int:usuario_id>` | `controllers.listar_pedidos_usuario` | Bearer; somente os próprios pedidos ou admin; limitado por padrão a 100 pedidos. |
+| PUT | `/pedidos/<int:pedido_id>/status` | `controllers.atualizar_status_pedido` | Bearer + admin; altera status. |
+| GET | `/relatorios/vendas` | `controllers.relatorio_vendas` | Bearer + admin; retorna agregados de vendas. |
+| GET | `/health` | `controllers.health_check` | Público; retorna estado mínimo; no erro, resposta genérica 503. |
+| POST | `/admin/reset-db` | `routes.reset_database` | Bearer requerido; retorna 410 fixo sem ler corpo nem acessar banco. |
+| POST | `/admin/query` | `routes.executar_query` | Bearer requerido; retorna 410 fixo sem ler corpo nem acessar banco. |
+
+## Findings do baseline original (históricos; não representam o código atual)
+
+Os achados F-1 a F-11 abaixo foram identificados na auditoria estática do código original. A disposição atual de cada um está na tabela da Fase 3; a contagem ao final desta seção é apenas a contagem histórica do baseline. Não interpretar como findings ativos atuais sem considerar essa disposição.
 
 ### [CRITICAL] F-1 — Execução de SQL arbitrário acessível por rota sem autorização — `code-smells-project/app.py:59-78`
 - **Evidência:** a rota POST lê `dados["sql"]` (fallback vazio), passa o texto diretamente a `cursor.execute()`; classifica apenas pelo prefixo `SELECT`, retorna linhas para consultas e chama `commit()` para os demais comandos. Não há autorização nesta função nem na inscrição da rota examinada.
@@ -128,7 +133,7 @@
 - **Versões verificadas:** `requirements.txt` declara Flask 3.1.1 e Flask-CORS 5.0.1. Não declara SQLAlchemy ou outra ORM; o SQLite é usado pela biblioteca padrão.
 - **Limitações/candidatos não verificados:** versão exata do runtime Python e versões efetivamente instaladas não estão declaradas/examinadas. Portanto, não se afirma ausência de depreciações em ambiente instalado, apenas que nenhum uso deprecated foi confirmado no escopo estático e nos pins declarados.
 
-## Contagem de severidade
+## Contagem de severidade do baseline histórico
 
 | Critical | High | Medium | Low | Total |
 |---:|---:|---:|---:|---:|
@@ -144,13 +149,13 @@
 - `src/errors/`: tradução centralizada para respostas seguras; logs internos sem credenciais/SQL sensível.
 - Inicialização de schema/seed fora do fluxo de requisição, com migração/fixture explícita; não apagar dados no boot.
 
-## Plano de validação (não executado na Fase 2)
+## Plano de validação atual (pendente de aprovação específica da Fase 3)
 
-1. Configurar conexão isolada em banco temporário ou em memória antes da primeira chamada a `get_db()`; não tocar em `loja.db` nem em dados reais.
-2. Executar testes unitários para parâmetros SQL, serialização pública de usuário, hash/verificação de senha, quantidades inválidas e rollback do pedido usando banco descartável.
-3. Fazer boot de teste e smoke tests não destrutivos para rotas de leitura/criação em dados temporários, conferindo métodos, status e shape das respostas contra o inventário.
-4. Verificar por teste/inspeção que rotas administrativas perigosas não oferecem execução SQL arbitrária nem reset público. Não chamar `/admin/query` com SQL e não chamar `/admin/reset-db`.
-5. Executar os checks automatizados encontrados ou documentar que não há suite identificada; registrar resultados reais, sem alegar boot ou cobertura não realizados.
+1. Criar ambiente Python e banco SQLite temporários fora do repositório; não tocar em `loja.db`, outros bancos persistentes ou dados reais. Não aplicar migração a banco operacional.
+2. Instalar somente as dependências já fixadas em `requirements.txt` no ambiente isolado e executar `python -m unittest -v test_app`.
+3. Fazer boot em loopback com configuração temporária e executar smoke requests somente contra a instância isolada. Cobrir health/login e leitura autenticada; qualquer criação de conta/pedido ocorrerá apenas no banco descartável.
+4. Para `/admin/reset-db` e `/admin/query`, testar somente respostas de rejeição/410 sem enviar SQL executável nem solicitar reset. Não chamar endpoints externos ou serviços de pagamento.
+5. Registrar comandos e respostas observadas; interromper e reportar qualquer falha sem prosseguir para ações destrutivas. Essa etapa ainda não foi autorizada/executada nesta revisão.
 
 ## Fase 3 — refatoração e validação observadas
 
@@ -158,33 +163,41 @@ A seção acima preserva a auditoria e a contagem da Fase 2 como baseline do có
 
 ### Disposição dos findings
 
+As disposições abaixo refletem a inspeção estática do checkout atual. Referências a testes nesta tabela descrevem casos presentes em `test_app.py`, mas a suíte atual não foi executada nesta revisão. Resultados runtime antigos são discriminados separadamente na seção de evidências históricas.
+
 | Finding | Disposição pós-refatoração | Evidência/verificação |
 |---|---|---|
-| F-1 — SQL arbitrário em `/admin/query` | Mitigado: a rota preserva caminho/método e retorna 410 fixo, sem ler o corpo ou acessar persistência. | Teste verifica resposta 410 e substitui `database.get_db` por falha para provar ausência de acesso. Smoke check com corpo não executável também recebeu 410. |
-| F-2 — reset público em `/admin/reset-db` | Mitigado: rejeição fixa 410, sem operação de reset nem acesso ao banco. | Mesmo teste de isolamento de persistência e smoke check não destrutivo. |
-| F-3 — SQL injection | Mitigado nas consultas abrangidas: consultas usam placeholders e parâmetros separados. | Testes de busca com entrada SQL-looking retornam zero resultados; login com credencial SQL-looking retorna 401. |
-| F-4 — exposição de senha | Mitigado na serialização/respostas públicas por allowlist de campos. | Teste cobre listagem, detalhe e login e confirma que a resposta não contém campo/valor de senha. |
-| F-5 — senha em texto puro | **Pendente.** Armazenamento e comparação permanecem em texto puro; não foi feita migração de credenciais. | Limitação confirmada na implementação e documentada no README do projeto. |
-| F-6 — quantidade inválida | Mitigado no serviço: valida tipos e quantidades positivas antes das escritas; estoque também é atualizado condicionalmente. | Teste de quantidade negativa recebe 400 e confirma ausência de pedido/itens. Teste de linhas duplicadas confirma que não há retirada acima do estoque. |
-| F-7 — falta de rollback | Mitigado para criação de pedido: fluxo transacional com rollback em falha. | Falha simulada na atualização de estoque retorna 500 genérico; pedido, itens e alteração de estoque não persistem. |
-| F-8 — listagem ilimitada/N+1 de pedidos | Parcialmente mitigado: há teto padrão de 100 pedidos, consulta agrupada com `JOIN` e limite aplicado antes do join. Não há paginação configurável. | Teste confirma que um pedido com 101 linhas de item não é truncado pelo limite de pedidos. |
+| F-1 — SQL arbitrário em `/admin/query` | Mitigado no código: após autenticação, a rota retorna 410 fixo, sem ler o corpo ou acessar persistência. | `test_app.py` contém caso que espera 410 e configura falhas via patch em `controllers.get_db` e `flask.Request.get_json`; a suíte não foi executada nesta revisão. O histórico de smoke antigo está abaixo e antecede a autenticação atual. |
+| F-2 — reset público em `/admin/reset-db` | Mitigado no código: após autenticação, a rota retorna 410 fixo, sem reset, leitura do corpo ou acesso ao banco. | Mesma instrumentação de teste descrita em F-1; teste atual não executado nesta revisão. O smoke antigo está abaixo e não valida a revisão atual. |
+| F-3 — SQL injection | Mitigado no código nas consultas examinadas: valores variáveis são passados por placeholders e parâmetros separados. | `test_app.py` contém casos de busca e login com entradas SQL-looking; não executados nesta revisão. |
+| F-4 — exposição de senha | Mitigado no código por serialização allowlist; os seletores públicos não incluem senha/hash. | `test_app.py` contém caso para listagem, detalhe e login; não executado nesta revisão. |
+| F-5 — senha em texto puro | **Correção de código implementada; estado operacional desconhecido e pendente.** Novas contas armazenam hash Werkzeug e o login usa `check_password_hash`, rejeitando valores ainda em plaintext. Existe migração explícita, versionada, transacional e idempotente para banco legado, mas não foi executada nem verificada em banco operacional. Não há evidência se os dados existentes contêm contas legadas. | `test_app.py` contém casos de hash/login, migração, idempotência, rejeição pré-migração, valor ambíguo e rollback; não foram executados nesta revisão. O registro histórico de 15 testes e migração sintética está abaixo e pertence à revisão anterior à autenticação atual. README documenta a limitação; nenhum banco operacional foi lido ou alterado. |
+| F-6 — quantidade inválida | Mitigado no código do serviço: valida tipos e quantidades positivas antes das escritas; estoque também é atualizado condicionalmente. | `test_app.py` contém casos de quantidade negativa e linhas duplicadas; não executados nesta revisão. |
+| F-7 — falta de rollback | Mitigado no código para criação de pedido: fluxo transacional com rollback em falha. | `test_app.py` contém caso de falha simulada e verifica pedido/itens/estoque; não executado nesta revisão. |
+| F-8 — listagem ilimitada/N+1 de pedidos | Parcialmente mitigado: há teto padrão de 100 pedidos e consulta agrupada com `JOIN`, com o limite aplicado antes do join. **Permanece sem paginação configurável.** | `test_app.py` contém caso que prepara pedido com 101 itens; não executado nesta revisão. |
 | F-9 — condição redundante | Corrigido. | Inspeção do controller atualizado. |
 | F-10 — import não utilizado | Corrigido. | Inspeção do módulo `models.py` atualizado. |
-| F-11 — health check expõe detalhes | Mitigado: `/health` retorna apenas status, estado de conexão e versão; erro de banco não revela configuração. | Teste compara o JSON exato e confirma ausência de chave, caminho e contagens. Boot/smoke recebeu 200 com `database: connected`. |
+| F-11 — health check expõe detalhes | Mitigado no código: `/health` retorna status mínimo, estado de conexão e versão; erro de banco não revela configuração. | `test_app.py` contém asserção do JSON exato e ausência de chave/caminho/contagens; não executada nesta revisão. O boot/smoke histórico está abaixo e antecede a autenticação atual. |
 
 ### Arquitetura e limites residuais
 
-- `app.py` é a composition root/factory Flask e entrypoint; `routes.py` declara o Blueprint; `controllers.py` valida transporte e mapeia respostas; `services.py` coordena o caso de uso de pedido e a transação; `models.py` contém persistência SQLite; `database.py` gerencia conexão por contexto e criação do schema.
-- A extração é incremental, não uma separação perfeita: validações de produto e partes do relatório/cálculos permanecem em controller/model. A aplicação não implementa autorização/autenticação para os demais endpoints. Senhas continuam em texto puro. Essas limitações não são consideradas resolvidas pela refatoração.
-- O schema é criado no startup por padrão, sem seed automático. Os testes usam armazenamento temporário isolado.
+- `app.py` é a composition root/factory Flask e entrypoint; `routes.py` declara o Blueprint; `controllers.py` valida transporte e mapeia respostas; `services.py` coordena o caso de uso de pedido e a transação; `models.py` contém persistência SQLite; `database.py` gerencia conexão por contexto e criação explícita do schema.
+- A extração é incremental, não uma separação perfeita: validações de produto e partes do relatório/cálculos permanecem em controller/model. A revisão estática atual encontrou autenticação Bearer fora da allowlist pública e autorização administrativa/proprietária nos fluxos aplicáveis; isso ainda não foi confirmado em runtime na revisão atual. Novas contas usam hash e o login não compara senha enviada com plaintext. Contas legadas só deixam de permanecer em texto puro após a migração explícita no banco correspondente; nenhum banco operacional foi inspecionado ou migrado, portanto o estado dos dados é desconhecido.
+- O schema **não** é inicializado por padrão: `INITIALIZE_DATABASE=False`; `init-db` é explícito. Os testes configuram inicialização em arquivos temporários isolados.
+- **Divergência de documentação a corrigir:** o README descreve `DATABASE_TIMEOUT` e `DATABASE_URI` como configurações de ambiente, mas `app.py` define valores padrão diretamente e não lê essas variáveis de ambiente. `DATABASE_PATH`, `FLASK_SECRET_KEY`, `FLASK_DEBUG` e `PORT` são lidas do ambiente. Nenhum valor secreto foi lido.
 
-### Evidência runtime
+### Evidência runtime anterior às mudanças de autenticação/autorização
 
-- **Suíte:** `python -m unittest -v test_app` — 10 testes passaram (`Ran 10 tests in 0.100s`, `OK`). Os testes usam SQLite temporário por teste.
-- **Boot:** entrypoint Flask iniciado com configuração e banco temporários; `/health` retornou 200 (`{"database":"connected","status":"ok","versao":"1.0.0"}`) e `/` retornou 200.
-- **Smoke:** 19 combinações de endpoint/método verificadas com SQLite temporário; todas responderam conforme esperado: GET `/`, `/health`, `/produtos`, `/produtos/busca`, `/produtos/1`, `/usuarios`, `/usuarios/1`, `/pedidos`, `/pedidos/usuario/1`, `/relatorios/vendas` (200); POST `/produtos`, `/usuarios`, `/pedidos`, `/login` (201, 201, 201, 200); PUT `/produtos/1` e `/pedidos/1/status` (200); DELETE `/produtos/1` (200); POST `/admin/reset-db` e `/admin/query` (410). Os recursos criados foram efêmeros; nenhuma rota perigosa executou ação destrutiva ou SQL.
-- **Inicialização do ambiente de teste:** as dependências Flask declaradas foram instaladas somente em virtualenv temporário fora do repositório, pois não estavam disponíveis no Python global. Nenhuma dependência foi adicionada ao repositório.
+- **Dependências, suíte e migração sintética (registro de 2026-12-22):** um virtualenv temporário fora do repositório recebeu os pins Flask 3.1.1, Flask-CORS 5.0.1 e Werkzeug 3.1.9; o registro reporta 15 testes aprovados (`Ran 15 tests`, `OK`) e migração CLI exercitada em arquivo SQLite temporário (`migrated=1`, depois `migrated=0`). A hash resultante foi verificada com `check_password_hash`. Esses resultados são anteriores às mudanças de autenticação/autorização e não validam o código atual; a migração continua comprovada somente com dados sintéticos.
+- **Boot e smoke HTTP anteriores às mudanças de autenticação/autorização:** o registro anterior observou GET `/`, `/health`, `/produtos`, `/produtos/busca?q=teclado`, `/usuarios`, `/pedidos` e `/relatorios/vendas` com 200, POST `/login` para usuário inexistente com 401 e POST `/admin/reset-db` e `/admin/query` com 410. O smoke foi executado em SQLite temporário/loopback, sem writes destrutivos. Como antecede a autenticação atual, não é evidência do comportamento protegido atual.
+- **Execução ainda mais antiga:** 10 testes e smoke de 19 combinações em dados descartáveis; registro histórico substituído pela execução de 15 testes antes das mudanças de autenticação. Nenhuma dependência foi adicionada ao repositório.
 
 ### Conclusão da Fase 3
 
-A aplicação inicia e as rotas verificadas respondem em configuração isolada. Os resultados demonstram validação runtime para este projeto, não para os Projetos 2 e 3. F-5 permanece pendente e F-8 é parcial; ausência de autorização nos demais endpoints também permanece como risco. Não houve commit nem push nesta execução.
+O registro de runtime acima comprova testes, boot, smoke e migração sintética em armazenamento temporário apenas para a revisão anterior às mudanças atuais de autenticação/autorização. A suíte atual tem 23 métodos de teste identificados estaticamente, mas nenhum foi executado nesta revisão; também não houve boot ou smoke atual. Portanto, a validação runtime atual permanece pendente e requer aprovação explícita específica para este projeto antes de começar. A correção de código para F-5 está implementada; contudo, F-5 permanece **operacionalmente pendente** porque nenhum banco operacional foi inspecionado ou migrado e a existência de credenciais legadas nesses dados é desconhecida. F-8 permanece parcial (limite fixo, sem paginação configurável), e o README tem a divergência de configuração documentada acima. A Fase 3 deste projeto permanece **INCOMPLETE**. Nenhum banco real foi lido ou alterado; não houve commit nem push.
+
+### Finding HIGH histórico — operações da API sem autenticação/autorização observável
+
+- **Evidência histórica:** no snapshot anterior à implementação de autenticação, as rotas de negócio chamavam controllers diretamente e a criação de pedido usava `usuario_id` do cliente.
+- **Reavaliação estática atual:** a implementação atual tem allowlist explícita para health, cadastro e login, exige Bearer nas demais rotas, restringe operações administrativas e deriva o proprietário do pedido do principal autenticado. Os caminhos administrativos perigosos retornam 410 fixo. A revisão é estática e não comprova comportamento em runtime após as mudanças.
+- **Disposição:** **MITIGADO NO CÓDIGO-FONTE; validação runtime pendente**. O finding do snapshot anterior não descreve o código-fonte atual; a Fase 3 permanece INCOMPLETE até a execução de testes, boot isolado e smoke com o contrato de autenticação atual.

@@ -18,9 +18,10 @@ def create_app(config=None):
         ),
         DATABASE_URI=False,
         DATABASE_TIMEOUT=5.0,
+        AUTH_TOKEN_TTL_SECONDS=3600,
         SECRET_KEY=os.environ.get("FLASK_SECRET_KEY"),
         DEBUG=os.environ.get("FLASK_DEBUG", "").lower() in ("1", "true"),
-        INITIALIZE_DATABASE=True,
+        INITIALIZE_DATABASE=False,
     )
     if config:
         app.config.update(config)
@@ -39,6 +40,13 @@ def create_app(config=None):
     if app.config["INITIALIZE_DATABASE"]:
         with app.app_context():
             database.init_db()
+
+    @app.cli.command("init-db")
+    def initialize_database():
+        """Create missing tables in the explicitly configured database."""
+        with app.app_context():
+            database.init_db()
+        print("Database schema initialized")
 
     return app
 

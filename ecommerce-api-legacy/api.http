@@ -1,31 +1,56 @@
 @baseUrl = http://localhost:3000
+@accessToken = cole_o_access_token_de_uma_conta_user_ou_admin
 
-### Checkout - sucesso
-POST {{baseUrl}}/api/checkout
+### Health público
+GET {{baseUrl}}/api/health
+
+### Criar conta comum (não concede role administrativa)
+POST {{baseUrl}}/api/register
 Content-Type: application/json
 
 {
-  "usr": "Guilherme",
-  "eml": "gui@fullcycle.com.br",
-  "pwd": "senhaforte",
-  "c_id": 2,
+  "name": "Guilherme",
+  "email": "gui@fullcycle.com.br",
+  "password": "senha-forte-de-exemplo"
+}
+
+### Login - copie access_token da resposta para @accessToken
+POST {{baseUrl}}/api/login
+Content-Type: application/json
+
+{
+  "email": "gui@fullcycle.com.br",
+  "password": "senha-forte-de-exemplo"
+}
+
+### Checkout - sucesso (configure PAYMENT_MODE=demo em development/test)
+POST {{baseUrl}}/api/checkout
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "course_id": 2,
   "card": "4111222233334444"
 }
 
-### Checkout - pagamento recusado
+### Checkout - pagamento recusado (configure PAYMENT_MODE=demo em development/test)
 POST {{baseUrl}}/api/checkout
+Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 {
-  "usr": "João",
-  "eml": "joao@teste.com",
-  "pwd": "123",
-  "c_id": 1,
+  "course_id": 1,
   "card": "5111222233334444"
 }
 
-### Relatório financeiro administrativo
+### Relatório financeiro - requer token de uma conta admin provisionada operacionalmente
 GET {{baseUrl}}/api/admin/financial-report
+Authorization: Bearer {{accessToken}}
 
-### Deletar usuário
+### Logout - revoga o token apresentado
+POST {{baseUrl}}/api/logout
+Authorization: Bearer {{accessToken}}
+
+### Exclusão de usuário desativada - requer autenticação e retorna 410
 DELETE {{baseUrl}}/api/users/1
+Authorization: Bearer {{accessToken}}

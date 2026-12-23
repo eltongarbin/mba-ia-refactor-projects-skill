@@ -1,6 +1,6 @@
 """HTTP endpoints for report and category use cases."""
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, g, jsonify, request
 
 from controllers import (
     create_category as create_category_use_case,
@@ -10,6 +10,7 @@ from controllers import (
     update_category as update_category_use_case,
     user_report as user_report_use_case,
 )
+from routes.auth import require_auth, require_roles
 from routes.common import collection_response, json_result, pagination_params
 
 
@@ -24,6 +25,7 @@ def _page_or_error():
 
 
 @report_bp.route("/reports/summary", methods=["GET"])
+@require_roles("admin")
 def summary_report():
     limit, offset, error_response = _page_or_error()
     if error_response:
@@ -32,11 +34,15 @@ def summary_report():
 
 
 @report_bp.route("/reports/user/<int:user_id>", methods=["GET"])
+@require_auth
 def user_report(user_id):
+    if g.current_user.id != user_id:
+        return jsonify({"error": "Acesso não autorizado"}), 403
     return json_result(user_report_use_case(user_id))
 
 
 @report_bp.route("/categories", methods=["GET"])
+@require_roles("admin")
 def get_categories():
     limit, offset, error_response = _page_or_error()
     if error_response:
@@ -46,16 +52,18 @@ def get_categories():
 
 
 @report_bp.route("/categories", methods=["POST"])
+@require_roles("admin")
 def create_category():
     return json_result(create_category_use_case(request.get_json(silent=True)))
 
 
 @report_bp.route("/categories/<int:cat_id>", methods=["PUT"])
+@require_roles("admin")
 def update_category(cat_id):
     return json_result(update_category_use_case(cat_id, request.get_json(silent=True)))
 
 
 @report_bp.route("/categories/<int:cat_id>", methods=["DELETE"])
+@require_roles("admin")
 def delete_category(cat_id):
-    # Kept for URL/method compatibility; not exercised by the safe smoke suite.
     return json_result(delete_category_use_case(cat_id))
