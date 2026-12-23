@@ -1,0 +1,239 @@
+reports/audit-project-3.md
+  s_1e7def1e417708::t_09b34fd79795c5 169
+  s_1e7def1e417708::t_7d195737c46c8f 171
+  s_1e7def1e417708::t_ddbcfba49fbf35 209-219
+  s_ee5d12450754d3::t_b03ab98091b27a 187-208
+task-manager-api/routes/task_routes.py
+  s_1e7def1e417708::t_7ca36e69d44ad7 3,14,28-31,33,38,43,45,49,51,55,57-59,63,65-66,70,83,94,99,101
+ecommerce-api-legacy/src/routes.js
+  s_1e7def1e417708::t_fc3814d9a71723 37-75
+  s_1e7def1e417708::t_9e918eb902c12e 2,4-36,80,89,92-93,95-96,98
+  s_1e7def1e417708::t_98897cb9ba1c76 94
+  s_1e7def1e417708::t_b6318aaeb2ce3a 84-87,90-91
+ecommerce-api-legacy/src/repositories.js
+  s_1e7def1e417708::t_ccd2ab00dea596 38
+  s_1e7def1e417708::t_fc5bdd5b19d382 10
+  s_1e7def1e417708::t_d2d52cb821952f 23-37,39-49,143,148,151
+task-manager-api/routes/report_routes.py
+  s_1e7def1e417708::t_e4bff38ed6dd2f 3,13,28,37,39-40,45,55,61,67
+ecommerce-api-legacy/api.http
+  s_1e7def1e417708::t_bb882a75649f2a 2,4-26,28,32,36,38,42,46,48-52,54,56
+code-smells-project/password_migrations.py
+  s_ee5d12450754d3::t_36b6af9cb1b488 1-144
+task-manager-api/test_app.py
+  s_1e7def1e417708::t_f4572c1f38defd 1,5,12,15,28,36,43-46,53-70,72,75-85,92,94-114,116,118-123,125,128-151,153-171,173,175-182,184,186-199,207,210,215,217-219,222-223,225-227,229-231,233-266,275-314,320-321,323-324,326,328,333,335,337,341,345-347,350-353,362,365,368-382,384-386,390,392-400,405,409-412,427-428,430-432,455,463-473,475,478,480-485,488,490,492-502,504,507,511-514,518-520,524,529-531
+  s_1e7def1e417708::t_0c7e4f83290e43 267-274
+  s_1e7def1e417708::t_34274034af3d3e 200-205
+  s_1e7def1e417708::t_889d913529132f 315-319
+  s_1e7def1e417708::t_8fcbcc984a919d 206
+code-smells-project/controllers.py
+  s_1e7def1e417708::t_c6db5f5708cc0a 5,7
+  s_1e7def1e417708::t_904618f82819aa 192
+  s_1e7def1e417708::t_5cae4a0d9c33f6 129-130
+  s_1e7def1e417708::t_de1e3920ab6af9 204-205
+  s_1e7def1e417708::t_402ad9c685a4ec 247
+  s_1e7def1e417708::t_f8c4208f82e0aa 162-174,178-182,184
+ecommerce-api-legacy/src/services.js
+  s_1e7def1e417708::t_d0912524dba899 142
+  s_1e7def1e417708::t_2f15999a7185e4 163
+  s_1e7def1e417708::t_3b2846085f37ab 6-8,11,40,42-45,50,57-88,90-94,96-98,102-130,132-141,143-162,164-165,167-176,203,205-208,223,234,271,276-278
+  s_1e7def1e417708::t_4661402568341a 20-33,35,39,49,51-52
+  s_1e7def1e417708::t_e8290aaf21455d 131
+  s_1e7def1e417708::t_94e0321c0c87d5 2,5,9-10
+  s_1e7def1e417708::t_a4e686cd1e5645 166
+ecommerce-api-legacy/src/app.test.js
+  s_1e7def1e417708::t_27ed1eb4166b88 289-297
+  s_1e7def1e417708::t_cb820f3e9c3f1b 262,264
+  s_ee5d12450754d3::t_e6321081683647 215,301-309,311-312,344-345,347-349
+  s_1e7def1e417708::t_8bbda2536cfbf3 424
+  s_1e7def1e417708::t_2d28b22c9f99e1 2,8,13,46-87,90-91,96-100,114,147-154,156-167,194-214,250-261,265-288,298-300,310,313-343,346,354-359,365-371,375,378,382,385-390,394-400,402,406-412,414-415,420,422,425-430,435-442,444-445,447-449,452,457-462,465-471,475,478,484,498,506-513,515,519,521-525,527,530,544,553-555,557-559,579-586,589,592,595-605,624,636-642,644
+  s_1e7def1e417708::t_cddc36fd33cf6a 628-629,634-635
+  s_1e7def1e417708::t_18b634c9619093 168-180,182-193
+  s_ee5d12450754d3::t_f4f9f4ca3a92ed 17-22
+  s_1e7def1e417708::t_2894a166148666 155
+  s_1e7def1e417708::t_636470c61697a4 562-577
+  s_1e7def1e417708::t_2d11b8578b80b8 181
+  s_1e7def1e417708::t_1735188847fecd 217-249
+  s_1e7def1e417708::t_f312bce5ddcd99 263
+  s_ee5d12450754d3::t_a407aab92211ab 132-143
+  s_1e7def1e417708::t_1fe253aa51065d 6-7
+  s_6bfdaf15341295::t_e58cbe6fe4bd42 216,643
+reports/audit-project-2.md
+  s_1e7def1e417708::t_71619fe1dfd9fe 170-177
+  s_ee5d12450754d3::t_d852fcee789807 148-153,156-160,162-169
+  s_ee5d12450754d3::t_6ef2718efd8e0b 154-155
+  s_ee5d12450754d3::t_3aa78905e27718 161
+code-smells-project/requirements.txt
+  s_f775aac133ec8d::t_2a044fe1d00c66 3
+code-smells-project/database.py
+  s_1e7def1e417708::t_67f275bb88f1e1 77-83
+  s_1e7def1e417708::t_704d53a60784fb 33-44
+  s_1e7def1e417708::t_51128262ceee18 23
+task-manager-api/services/auth_service.py
+  s_1e7def1e417708::t_2b1c33604c044d 1-66
+ecommerce-api-legacy/README.md
+  s_ee5d12450754d3::t_51c6d7c425dd8a 35,38,41
+  s_1e7def1e417708::t_cb09488d41ca0b 12-18,22-31
+  s_1e7def1e417708::t_ce8d95b4ecf161 19-20
+  s_1e7def1e417708::t_d5481645176714 21
+code-smells-project/routes.py
+  s_1e7def1e417708::t_15ee2e72c9a662 91
+  s_1e7def1e417708::t_6b059cff53c5ab 79
+  s_1e7def1e417708::t_3d0bf31d7673b0 117-121
+  s_1e7def1e417708::t_db0be2c7625744 85
+  s_1e7def1e417708::t_0455b88a6319dd 128
+  s_1e7def1e417708::t_82aa9b4bfb80ea 139
+  s_1e7def1e417708::t_62dbfa3fc595bb 1,3-5,8,14-55
+  s_1e7def1e417708::t_70075eb3972872 97
+  s_1e7def1e417708::t_ef1c3eb8a6d678 145
+  s_1e7def1e417708::t_4cbcb3848396a6 56-57
+ecommerce-api-legacy/src/controllers.js
+  s_1e7def1e417708::t_5c539e4e6bba0f 7,9-27,29
+task-manager-api/routes/auth.py
+  s_1e7def1e417708::t_9af51d1ffafed1 1-19,21-52
+  s_1e7def1e417708::t_a971fabf447dd9 20
+task-manager-api/README.md
+  s_1e7def1e417708::t_79d70399768988 37-41,44-46
+  s_1e7def1e417708::t_139e039283fe40 42
+  s_1e7def1e417708::t_83613d3229a6b8 43
+code-smells-project/README.md
+  s_1e7def1e417708::t_3927c60849f488 39,41-45
+  s_ee5d12450754d3::t_36f0e269e5392e 55
+  s_1e7def1e417708::t_e41122c120c515 25
+ecommerce-api-legacy/src/app.js
+  s_1e7def1e417708::t_f51158399254d1 20
+code-smells-project/test_app.py
+  s_ee5d12450754d3::t_93082e9470fa48 10-16
+  s_1e7def1e417708::t_fcfe509bc329b5 30-31,36-44,51-52
+  s_f775aac133ec8d::t_a71b9d17ee0508 87-106,150,152,155-156,161,178,182-183,186,188-189,193,230,272
+  s_1e7def1e417708::t_8b583e21e3af6b 283,319,344
+  s_1e7def1e417708::t_802512a0494fea 298,300
+  s_1e7def1e417708::t_6574d0f5fa1035 476-496
+  s_ee5d12450754d3::t_a62fca9056d59c 149,151,153-154,157-160,162-170,172-177,179-181,184-185,187,190-192,194-229,231-271
+  s_1e7def1e417708::t_76cf31e156c79d 107-142,144-145,147-148
+  s_1e7def1e417708::t_7c073fbdd7eb94 357-365,373-413,416-428,452-463
+  s_1e7def1e417708::t_317062143852c0 76
+  s_1e7def1e417708::t_d6c0e5530b741e 429-451
+  s_1e7def1e417708::t_5645952d986a68 143,146
+  s_1e7def1e417708::t_14b7bd7b651fce 171
+  s_1e7def1e417708::t_779fa89b11a82f 58
+  s_1e7def1e417708::t_79893e8e07bceb 414-415
+  s_1e7def1e417708::t_0066bb9ae66e9f 464
+ecommerce-api-legacy/.claude/skills/refactor-arch/SKILL.md
+  s_f775aac133ec8d::t_14e1595e1345f1 41-44
+code-smells-project/.claude/skills/refactor-arch/SKILL.md
+  s_f775aac133ec8d::t_c85bc60cd6d80a 41-44
+code-smells-project/models.py
+  s_f775aac133ec8d::t_79d6e8f60c0452 8
+  s_1e7def1e417708::t_f7601d6a29e77f 143-144
+  s_1e7def1e417708::t_c20e2b477fa59b 3-6
+  s_1e7def1e417708::t_6cf1e68bd542fb 110,112-113,119-142,145-159
+  s_ee5d12450754d3::t_702f107593d6da 99,101-102
+  s_1e7def1e417708::t_c008a9530b8bd5 105
+  s_f775aac133ec8d::t_85812891b6d7ed 90-91,93,95-98,100,103-104,106-107
+  s_1e7def1e417708::t_b86e4bf9e1999e 92
+  s_1e7def1e417708::t_c3955b9b522fce 160-161
+ecommerce-api-legacy/src/database.js
+  s_1e7def1e417708::t_b78fc432d4473e 93,123-129,134-135,138-143,151-152
+  s_1e7def1e417708::t_040a3bfac5ba9e 94-95,144-150
+  s_1e7def1e417708::t_f084e3a46056a2 153
+task-manager-api/controllers.py
+  s_1e7def1e417708::t_1a04643ff080f9 426
+  s_1e7def1e417708::t_74f24a458e72ad 10
+  s_1e7def1e417708::t_af788f0a6b63b9 433-442
+  s_1e7def1e417708::t_4052de42db8a62 360-368,372,379-380,392
+  s_1e7def1e417708::t_9652a3cc733987 14
+  s_1e7def1e417708::t_c4a9f69c3250fa 445-451
+  s_1e7def1e417708::t_163e1d80a41961 141-145,147,156-160,166-168,181-185,188-189,203-207,218,220-221,233,241-244,246,248,250
+  s_1e7def1e417708::t_2b01adc51b3725 443-444
+reports/audit-project-1.md
+  s_2ec23cb58836ce::t_a112b129e197b7 136
+  s_2ec23cb58836ce::t_19b315c44a432a 152,154-158
+  s_2ec23cb58836ce::t_d02891302f7204 12-20
+  s_2ec23cb58836ce::t_3b21ebc13e9eb0 166-167
+  s_2ec23cb58836ce::t_772c7fbc281bfc 184-187
+  s_1e7def1e417708::t_98d869ae42b5ff 199,201-203
+  s_2ec23cb58836ce::t_c1469710c0cd22 3-7,9-10
+  s_2ec23cb58836ce::t_3673d1b6fd57dc 197
+  s_2ec23cb58836ce::t_273beebf2e6033 22-47
+  s_2ec23cb58836ce::t_20ece163ad4fb8 170-171
+  s_2ec23cb58836ce::t_7f4c5431f703a9 172-174
+  s_2ec23cb58836ce::t_8f2a0049e292bf 49-51
+  s_2ec23cb58836ce::t_cf156ffabace84 175-177
+  s_ee5d12450754d3::t_fadede6500fa09 198,200
+  s_2ec23cb58836ce::t_3a5e7c8e492046 180
+  s_1e7def1e417708::t_80960398b5594f 189,191-193
+  s_2ec23cb58836ce::t_25e948b0a9e27f 11
+  s_2ec23cb58836ce::t_32e328a5d59ae2 21
+  s_2ec23cb58836ce::t_11a9c273d8ac3e 48
+code-smells-project/app.py
+  s_1e7def1e417708::t_e534d456824ca0 21
+  s_1e7def1e417708::t_d97172b51c84c8 24
+  s_1e7def1e417708::t_60fbad17fb6893 44-50
+task-manager-api/routes/user_routes.py
+  s_1e7def1e417708::t_5aa88f81e2343c 71
+  s_1e7def1e417708::t_13bcf60d0d77d8 3,12,15,30,40,42-43,52,57,63,69,72,86-91
+ecommerce-api-legacy/src/config.js
+  s_ee5d12450754d3::t_a269b75aadd67f 17-19,24-25
+  s_1e7def1e417708::t_fca6073cecf873 5-10
+  s_1e7def1e417708::t_96e9860d269fc9 11-13
+  s_1e7def1e417708::t_d39b0da961d972 41-47
+  s_1e7def1e417708::t_6e9f372b5dd64f 48-51
+  s_ee5d12450754d3::t_f20f89fe8a9c29 26
+task-manager-api/app.py
+  s_1e7def1e417708::t_05cec5c509f7f6 31
+  s_1e7def1e417708::t_bfc8b107cc5d31 48
+  s_1e7def1e417708::t_5f5aefee98e6b6 10
+task-manager-api/models/auth_token.py
+  s_1e7def1e417708::t_6a99afd8a22e42 1-16
+task-manager-api/.claude/skills/refactor-arch/SKILL.md
+  s_f775aac133ec8d::t_90bc7823015c5b 41-44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8b2a18c32e7c2d8fad299ffe0e8868f04cc2b15d",
+  "prompts": {},
+  "sessions": {
+    "s_1e7def1e417708": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6700d8a1-ced2-403a-9dfb-e7272b38efe4",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "Elton Nascimento <elton.nascimento@ifood.com.br>"
+    },
+    "s_2ec23cb58836ce": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "edadd029-0e50-4d7a-a35f-60bfeea61d63",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "Elton Nascimento <elton.nascimento@ifood.com.br>"
+    },
+    "s_6bfdaf15341295": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "79f2951c-21a9-4b05-8b1a-3a422ed3a2b9",
+        "model": "unknown"
+      },
+      "human_author": "Elton Nascimento <elton.nascimento@ifood.com.br>"
+    },
+    "s_ee5d12450754d3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "786443e9-d0d1-4f7f-9fd3-ad784ce651dd",
+        "model": "unknown"
+      },
+      "human_author": "Elton Nascimento <elton.nascimento@ifood.com.br>"
+    },
+    "s_f775aac133ec8d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e7575e13-e515-4c1e-a670-0c8305656558",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "Elton Nascimento <elton.nascimento@ifood.com.br>"
+    }
+  }
+}
