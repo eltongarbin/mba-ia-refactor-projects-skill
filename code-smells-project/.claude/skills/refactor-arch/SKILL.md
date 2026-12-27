@@ -69,6 +69,11 @@ código ou segredos a serviços externos. Nunca registrar valores de credenciais
 5. Testar por transformação e domínio. Preservar dados; planejar migração de
    credenciais antigas (reset ou rehash após verificação) e compatibilidade de
    timestamps. Não substituir MD5 por outro hash sem estratégia para usuários.
+   Para cada finding CRITICAL ou HIGH, aplicar integralmente todas as ações da
+   recomendação, não apenas uma mitigação parcial ou a mudança mais visível.
+   Para políticas de senha previstas pelo projeto/Padrão 6, validar o mínimo de
+   12 caracteres em criação e alteração, preservar compatibilidade de login
+   legado quando exigido e provar os limites 11/12 na superfície HTTP.
 6. Aplicar o checklist de validação e executar boot + todos os contratos,
    incluindo escritas, erros, autorização, integridade e falhas intermediárias.
    Medir consultas para confirmar correção de N+1. Não marcar endpoint como

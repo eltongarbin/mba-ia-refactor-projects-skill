@@ -9,7 +9,7 @@ from validation import text
 
 def seed_data(app):
     with app.app_context():
-        password = text(os.environ.get('DEMO_PASSWORD'), 'DEMO_PASSWORD', 8)
+        password = text(os.environ.get('DEMO_PASSWORD'), 'DEMO_PASSWORD', 12)
         user = users.by_email('demo@example.com')
         if user is None:
             user = User(name='Demo',email='demo@example.com',role='admin')

@@ -116,6 +116,15 @@ class TaskTests(unittest.TestCase):
         self.assertEqual(self.client.post('/users',json={'name':'Duplicate','email':'normal@example.com','password':self.password}).status_code,409)
         self.assertEqual(self.client.post('/tasks',headers=self.admin,data='{bad',content_type='application/json').status_code,400)
 
+    def test_password_standard_6_applies_to_new_and_changed_passwords(self):
+        short='A' * 11
+        boundary='A' * 12
+        self.assertEqual(self.client.post('/users',json={'name':'Short','email':'short@example.com','password':short}).status_code,400)
+        created=self.client.post('/users',json={'name':'Boundary','email':'boundary@example.com','password':boundary})
+        self.assertEqual(created.status_code,201,created.json)
+        self.assertEqual(self.client.put(f"/users/{created.json['id']}",headers=self.admin,json={'password':short}).status_code,400)
+        self.assertEqual(self.client.put(f"/users/{created.json['id']}",headers=self.admin,json={'password':boundary}).status_code,200)
+
     def test_reports_categories_and_overdue_consistency(self):
         summary=self.client.get('/reports/summary',headers=self.admin).json
         self.assertEqual(summary['overview'],{'total_tasks':1,'total_users':2,'total_categories':1})

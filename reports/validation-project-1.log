@@ -17,6 +17,6 @@ test_stock_duplicates_cancellation_and_missing_user (test_api.StoreTests.test_st
 test_validation_is_shared_by_create_update_and_filters (test_api.StoreTests.test_validation_is_shared_by_create_update_and_filters) ... ok
 
 ----------------------------------------------------------------------
-Ran 15 tests in 4.388s
+Ran 15 tests in 7.224s
 
 OK

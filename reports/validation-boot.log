@@ -1,4 +1,4 @@
-$ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 scripts/boot_smoke.py
+$ /usr/bin/python3.12 scripts/boot_smoke.py
 code-smells-project boot PASS HTTP 200 shutdown PASS
 ecommerce-api-legacy boot PASS HTTP 200 shutdown PASS
 task-manager-api boot PASS HTTP 200 shutdown PASS

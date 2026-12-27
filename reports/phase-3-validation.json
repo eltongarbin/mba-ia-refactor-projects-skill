@@ -8,16 +8,16 @@
       "suite": "PASS",
       "tests": 15,
       "runtime": {
-        "python": "3.12.14",
+        "python": "3.13.18",
         "packages": {
-          "itsdangerous": "2.2.0",
-          "flask-cors": "5.0.1",
           "Werkzeug": "3.1.9",
-          "Flask": "3.1.1",
-          "MarkupSafe": "3.0.4",
-          "Jinja2": "3.1.6",
           "click": "8.5.1",
-          "blinker": "1.9.0"
+          "Flask": "3.1.1",
+          "blinker": "1.9.0",
+          "itsdangerous": "2.2.0",
+          "MarkupSafe": "3.0.4",
+          "flask-cors": "5.0.1",
+          "Jinja2": "3.1.6"
         }
       },
       "http_requests": 118,
@@ -200,7 +200,7 @@
       "suite": "PASS",
       "tests": 11,
       "runtime": {
-        "node": "v24.22.1",
+        "node": "v26.15.1",
         "express": "4.22.3",
         "sqlite": "node:sqlite"
       },
@@ -239,24 +239,24 @@
     {
       "project": "task-manager-api",
       "suite": "PASS",
-      "tests": 9,
+      "tests": 10,
       "runtime": {
-        "python": "3.12.14",
+        "python": "3.13.18",
         "packages": {
-          "itsdangerous": "2.2.0",
-          "typing_extensions": "4.16.0",
           "Werkzeug": "3.1.9",
-          "Flask-SQLAlchemy": "3.1.1",
-          "MarkupSafe": "3.0.4",
-          "Flask": "3.0.0",
-          "SQLAlchemy": "2.1.8",
-          "Flask-Cors": "4.0.0",
-          "Jinja2": "3.1.6",
           "click": "8.5.1",
-          "blinker": "1.9.0"
+          "blinker": "1.9.0",
+          "Flask": "3.0.0",
+          "Flask-Cors": "4.0.0",
+          "itsdangerous": "2.2.0",
+          "MarkupSafe": "3.0.4",
+          "Flask-SQLAlchemy": "3.1.1",
+          "Jinja2": "3.1.6",
+          "SQLAlchemy": "2.1.8",
+          "typing_extensions": "4.16.0"
         }
       },
-      "http_requests": 98,
+      "http_requests": 102,
       "original_contracts": [
         {
           "method": "GET",
@@ -460,7 +460,7 @@
       "boot": "PASS"
     }
   ],
-  "application_tests": 35,
+  "application_tests": 36,
   "inventory_tests": 5,
   "original_contracts_covered": 44,
   "limits": [

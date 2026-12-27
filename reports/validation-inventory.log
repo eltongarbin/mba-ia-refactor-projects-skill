@@ -1,4 +1,4 @@
-$ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 -m unittest discover -s tests -v
+$ /usr/bin/python3.12 -m unittest discover -s tests -v
 test_all_three_saved_inventories_match_immutable_baseline (test_inventory.InventoryTests.test_all_three_saved_inventories_match_immutable_baseline) ... ok
 test_flask_inventory_is_read_only_and_does_not_execute_source (test_inventory.InventoryTests.test_flask_inventory_is_read_only_and_does_not_execute_source) ... ok
 test_node_distinguishes_declared_and_locked_versions (test_inventory.InventoryTests.test_node_distinguishes_declared_and_locked_versions) ... ok
@@ -6,6 +6,6 @@ test_symlink_does_not_include_external_source (test_inventory.InventoryTests.tes
 test_unknown_framework_stays_unknown_and_syntax_error_is_reported (test_inventory.InventoryTests.test_unknown_framework_stays_unknown_and_syntax_error_is_reported) ... ok
 
 ----------------------------------------------------------------------
-Ran 5 tests in 0.052s
+Ran 5 tests in 0.102s
 
 OK

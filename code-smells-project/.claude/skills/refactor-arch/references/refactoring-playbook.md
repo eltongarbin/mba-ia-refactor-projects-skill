@@ -74,6 +74,26 @@ ou biblioteca adequada. Testar salts distintos, senha errada e campos omitidos.
 Hash legado: reset explícito ou verificação transitória + rehash no login;
 nunca comparar MD5 com scrypt diretamente nem imprimir credenciais antigas.
 
+### Padrão 6 — política de senha
+
+Quando o projeto adota o Padrão 6, senhas novas e senhas alteradas devem ter
+no mínimo 12 caracteres. Aplicar a regra em cadastro e alteração, mas não
+impor o limite retrospectivamente a credenciais legadas durante o login:
+
+```python
+MIN_PASSWORD_LENGTH = 12
+
+def password(value):
+    if not isinstance(value, str) or len(value) < MIN_PASSWORD_LENGTH:
+        raise DomainError('Senha inválida')
+    return value
+```
+
+Testar 11 caracteres rejeitados e 12 aceitos em cadastro e alteração; contas
+existentes podem continuar verificadas para migração progressiva no login.
+Não afirmar conformidade apenas por alterar o helper: cobrir criação, atualização,
+login legado e a superfície HTTP que realmente chama a validação.
+
 ## T05 — Autorizar operações privilegiadas (AP05)
 
 Antes:

@@ -7,10 +7,11 @@ test_factory_restart_and_required_configuration (test_api.TaskTests.test_factory
 test_input_types_dates_filters_and_duplicate_email (test_api.TaskTests.test_input_types_dates_filters_and_duplicate_email) ... ok
 test_legacy_md5_upgraded_only_after_verification_and_not_serialized (test_api.TaskTests.test_legacy_md5_upgraded_only_after_verification_and_not_serialized) ... ok
 test_owner_permissions_and_scoped_stats (test_api.TaskTests.test_owner_permissions_and_scoped_stats) ... ok
+test_password_standard_6_applies_to_new_and_changed_passwords (test_api.TaskTests.test_password_standard_6_applies_to_new_and_changed_passwords) ... ok
 test_query_counts_constant_for_distinct_related_users (test_api.TaskTests.test_query_counts_constant_for_distinct_related_users) ... ok
 test_reports_categories_and_overdue_consistency (test_api.TaskTests.test_reports_categories_and_overdue_consistency) ... ok
 
 ----------------------------------------------------------------------
-Ran 9 tests in 2.196s
+Ran 10 tests in 5.124s
 
 OK

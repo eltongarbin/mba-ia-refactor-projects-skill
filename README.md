@@ -112,7 +112,7 @@ auditorias preparadas, confirmou detecção de stack, problemas e respeito à pa
 | ecommerce-api-legacy | 3 / 180 | 4 | 2 | 4 | 2 | 12 | 11 | 3/3 |
 | task-manager-api | 15 / 1158 | 3 | 1 | 3 | 2 | 9 | 9 | 22/22 |
 
-**33 findings originais; 35 testes das aplicações + 5 do inventário aprovados;
+**33 findings originais; 36 testes das aplicações + 5 do inventário aprovados;
 44 contratos originais cobertos; 3/3 entry points iniciados por subprocesso.**
 Os testes das aplicações fazem requisições HTTP reais em loopback e bancos
 temporários. O SQL administrativo arbitrário permanece registrado como rota,
@@ -290,6 +290,8 @@ de produção. A instalação antiga pode exibir avisos; não usar esse lock no 
 - Task Manager: schema/IDs originais são mantidos; MD5 é aceito **somente para
   verificar e rehash no login**. Não há novas senhas em MD5. A compatibilidade
   transitória deve ser removida após reset/migração dos usuários legados.
+  Senhas novas e alterações usam o Padrão 6 com mínimo de 12 caracteres; 11
+  caracteres são rejeitados e 12 são aceitos na superfície HTTP testada.
   Timestamps SQLite seguem a convenção histórica de UTC naive, explicitada em
   `utc_now()`, para evitar comparar aware com naive. `datetime.utcnow()` foi removido.
 - LMS original usava banco em memória: dados de uma instância encerrada não

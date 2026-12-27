@@ -25,8 +25,8 @@
 - Arquivo: `models/user.py:16-32`; `routes/user_routes.py:85-86`; `routes/user_routes.py:207-210`.
 - Evidência: set/check_password usam MD5 e to_dict inclui password, reutilizado em create/detail/login.
 - Impacto: Hash fraco vaza ao cliente e facilita ataque offline.
-- Recomendação: Hash com salt seguro, DTO sem password e migração/reset das senhas legadas (T04).
-- Aceitação: Nenhum endpoint retorna senha/hash; login correto/errado e migração/reset testados.
+- Recomendação: Hash com salt seguro, DTO sem password e migração/reset das senhas legadas (T04). No Padrão 6, senhas novas e alteradas devem ter mínimo de 12 caracteres; contas legadas podem permanecer compatíveis no login até migração/rehash.
+- Aceitação: Nenhum endpoint retorna senha/hash; login correto/errado e migração/reset testados; 11 caracteres são rejeitados e 12 aceitos em cadastro/alteração, com login legado preservado quando aplicável.
 
 ### P3-F02 — [CRITICAL] Autenticação fictícia e privilégios controlados pelo cliente (AP05)
 

@@ -13,7 +13,7 @@ loopback com bancos temporários, injeta falhas e mede queries. Também inicia
 os entry points `python app.py` e `node src/app.js` em subprocessos descartáveis,
 com probes 200 e encerramento limpo. Nenhum gateway/SMTP real é chamado.
 
-- **35 testes de aplicação + 5 do inventário aprovados.**
+- **36 testes de aplicação + 5 do inventário aprovados.**
 - **44/44 contratos originais:** 19 e-commerce, 3 LMS, 22 Task Manager.
 - **3/3 entry points:** boot HTTP e encerramento confirmados.
 - **Dependências npm:** 13 vulnerabilidades na árvore inicial; 0 na árvore final
@@ -71,7 +71,7 @@ Implementação: `../task-manager-api/`. Testes: `../task-manager-api/tests/`.
 
 | ID | Estado | Implementação/resultado | Teste ou evidência |
 |---|---|---|---|
-| P3-F01 | RESOLVIDO | Novos hashes scrypt, DTO sem password e rehash de MD5 apenas após verificação válida. | `test_legacy_md5_upgraded_only_after_verification_and_not_serialized` |
+| P3-F01 | RESOLVIDO | Novos hashes scrypt, DTO sem password e rehash de MD5 apenas após verificação válida. O Padrão 6 exige mínimo de 12 caracteres em senhas novas/alteradas, coberto com 11 rejeitados e 12 aceitos. | `test_legacy_md5_upgraded_only_after_verification_and_not_serialized; test_password_standard_6_applies_to_new_and_changed_passwords` |
 | P3-F02 | RESOLVIDO | Token assinado/expirável, papel atual no servidor, cadastro role user e controle de propriedade. | `test_authentication_expiry_tamper_and_role_escalation; test_owner_permissions_and_scoped_stats` |
 | P3-F03 | RESOLVIDO | SECRET_KEY por ambiente, debug desligado, notificação via porta injetável sem credencial SMTP embutida. | `test_factory_restart_and_required_configuration; inspeção de config/notification_service` |
 | P3-F04 | RESOLVIDO | Rotas registram handlers; controllers coordenam; serviços, repositories e serializers concentram cada responsabilidade. | `test_all_22_original_method_path_contracts; inspeção de camadas` |

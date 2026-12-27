@@ -14,6 +14,6 @@ VALID_STATUSES = ('pending', 'in_progress', 'done', 'cancelled')
 VALID_ROLES = ('user', 'admin', 'manager')
 MAX_TITLE_LENGTH = 200
 MIN_TITLE_LENGTH = 3
-MIN_PASSWORD_LENGTH = 8
+MIN_PASSWORD_LENGTH = 12
 DEFAULT_PRIORITY = 3
 DEFAULT_COLOR = '#000000'

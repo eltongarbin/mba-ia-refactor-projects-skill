@@ -492,6 +492,30 @@
     "test": "test_owner_permissions_and_scoped_stats"
   },
   {
+    "method": "POST",
+    "path": "/users",
+    "status": 400,
+    "test": "test_password_standard_6_applies_to_new_and_changed_passwords"
+  },
+  {
+    "method": "POST",
+    "path": "/users",
+    "status": 201,
+    "test": "test_password_standard_6_applies_to_new_and_changed_passwords"
+  },
+  {
+    "method": "PUT",
+    "path": "/users/3",
+    "status": 400,
+    "test": "test_password_standard_6_applies_to_new_and_changed_passwords"
+  },
+  {
+    "method": "PUT",
+    "path": "/users/3",
+    "status": 200,
+    "test": "test_password_standard_6_applies_to_new_and_changed_passwords"
+  },
+  {
     "method": "GET",
     "path": "/tasks",
     "status": 200,
