@@ -110,7 +110,7 @@ auditorias preparadas, confirmou detecção de stack, problemas e respeito à pa
 |---|---|---:|---:|---:|---:|---:|---:|---:|
 | code-smells-project | 4 / 780 | 4 | 3 | 3 | 2 | 12 | 15 | 19/19 |
 | ecommerce-api-legacy | 3 / 180 | 4 | 2 | 4 | 2 | 12 | 11 | 3/3 |
-| task-manager-api | 15 / 1158 | 3 | 1 | 3 | 2 | 9 | 9 | 22/22 |
+| task-manager-api | 15 / 1158 | 3 | 1 | 3 | 2 | 9 | 10 | 22/22 |
 
 **33 findings originais; 36 testes das aplicações + 5 do inventário aprovados;
 44 contratos originais cobertos; 3/3 entry points iniciados por subprocesso.**
