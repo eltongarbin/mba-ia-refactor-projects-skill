@@ -2,7 +2,13 @@ const express = require('express');
 const { createConfig } = require('./config');
 const { Database } = require('./database');
 const { createApiRouter } = require('./routes');
-const { AppError, createPaymentProcessor } = require('./services');
+const {
+    AppError,
+    createAuthenticationService,
+    createEmailOutboxService,
+    createPaymentProcessor,
+    createSessionMaintenanceService,
+} = require('./services');
 
 async function createApp(options = {}) {
     const config = createConfig(options.config || {});
@@ -15,12 +21,20 @@ async function createApp(options = {}) {
         throw error;
     }
 
+    const emailOutboxService = createEmailOutboxService(db, {
+        emailDelivery: options.emailDelivery,
+        encryptionKey: options.emailOutboxEncryptionKey ?? process.env.EMAIL_OUTBOX_ENCRYPTION_KEY,
+    });
+    const authenticationService = createAuthenticationService(db, { emailOutboxService });
+    const sessionMaintenanceService = createSessionMaintenanceService(db);
+
     const app = express();
     app.disable('x-powered-by');
     app.set('trust proxy', config.trustProxyHops);
     app.use('/api', createApiRouter({
         db,
         config,
+        authenticationService,
         paymentProcessor: options.paymentProcessor ?? createPaymentProcessor(config.paymentMode),
     }));
 
@@ -41,6 +55,8 @@ async function createApp(options = {}) {
 
     app.locals.database = db;
     app.locals.config = config;
+    app.locals.emailOutboxService = emailOutboxService;
+    app.locals.sessionMaintenanceService = sessionMaintenanceService;
     return app;
 }
 

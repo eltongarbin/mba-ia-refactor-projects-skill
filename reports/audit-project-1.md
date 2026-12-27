@@ -1,13 +1,13 @@
 # Auditoria Arquitetural — code-smells-project
 
-- **Status atual:** Fase 3 **INCOMPLETE**. A revisão estática confirma autenticação/autorização, hash para novas senhas e migração explícita no código. Nenhum banco operacional foi inspecionado ou migrado; nenhuma suíte, boot ou smoke foi executado após as mudanças atuais.
+- **Status atual:** Fase 3 **COMPLETE**, com base na validação pós-F-12 registrada neste relatório (26 testes, boot isolado e 16 verificações HTTP seguras) e na confirmação do usuário nesta conversa de que F-5 e F-11 foram verificados e resolvidos operacionalmente. Essa confirmação não foi verificada independentemente pelo auditor; nenhum banco, segredo ou deployment foi acessado nesta continuação. F-17 a F-19 permanecem findings MEDIUM e não bloqueiam o gate de CRITICAL/HIGH.
 - **Baseline da Fase 2:** auditoria estática da revisão original, sem modificações de aplicação durante aquela fase; concluída. As contagens e findings da seção histórica abaixo descrevem somente o código anterior, não o estado atual.
-- **Revisão/branch:** `main`, HEAD `3800f2c`; o checkout contém alterações staged no projeto e neste relatório. A análise atual considera o conteúdo dessas alterações no checkout, não apenas o commit HEAD.
-- **Escopo atual:** `app.py`, `routes.py`, `controllers.py`, `services.py`, `models.py`, `database.py`, `password_migrations.py`, `requirements.txt`, `README.md` e `test_app.py`.
-- **Stack declarada:** Python 3.10 ou superior (README), Flask 3.1.1, Flask-CORS 5.0.1 e Werkzeug 3.1.9; persistência SQLite via biblioteca padrão `sqlite3`. O runtime instalado não foi verificado nesta revisão. Não há ORM declarado no manifesto examinado.
+- **Revisão/branch:** `main`, HEAD `3800f2c`; o checkout contém alterações staged no projeto e neste relatório. A validação atual considera o conteúdo do checkout, não apenas o commit HEAD.
+- **Escopo da implementação/validação anterior:** `app.py`, `routes.py`, `controllers.py`, `services.py`, `models.py`, `database.py`, `password_migrations.py`, `money_email_migrations.py`, `requirements.txt`, `README.md` e `test_app.py`.
+- **Stack declarada e instalada:** Python 3.14.6; Flask 3.1.1, Flask-CORS 5.0.1 e Werkzeug 3.1.9 instalados em virtualenv temporário; persistência SQLite via biblioteca padrão `sqlite3`. Não há ORM declarado no manifesto.
 - **Domínio:** API de e-commerce para produtos, usuários, autenticação, pedidos e relatório de vendas.
-- **Arquivos examinados:** 10 arquivos do escopo atual.
-- **Testes/boot atuais:** não executados nesta revisão. `test_app.py` contém 23 métodos de teste e configura bancos SQLite temporários; a presença dos testes não constitui resultado runtime. Evidências runtime históricas anteriores à autenticação atual estão separadas no fim do relatório.
+- **Arquivos examinados:** 11 arquivos do escopo da implementação/validação anterior. A reauditoria estática complementar também conferiu novamente os arquivos relevantes, sem executar código nesta continuação.
+- **Testes/boot atuais pós-F-12:** ambiente temporário com os pins declarados; `python -m unittest -v test_app` — 26 testes passaram, 0 falharam. O entrypoint `python -u app.py` iniciou em loopback com configuração e banco temporários; 16 verificações HTTP não destrutivas passaram. Um `ResourceWarning` de conexão SQLite não fechada ocorreu durante um teste, sem falha.
 
 ## Arquitetura e fluxo atuais (revisão estática)
 
@@ -21,30 +21,45 @@
 
 ## Inventário atual de rotas (derivado estaticamente)
 
-O middleware global exige Bearer token ativo em todas as rotas, exceto `GET /health`, `POST /usuarios` e `POST /login`. Respostas e permissões abaixo são expectativas derivadas da implementação, não resultados runtime desta revisão.
+O middleware global exige Bearer token ativo em todas as rotas, exceto `GET /health`, `POST /usuarios` e `POST /login`. O inventário deriva do código; as verificações runtime atuais estão discriminadas abaixo e cobriram os fluxos seguros indicados, sem provar estado de deployments/dados operacionais.
 
-| Método | Caminho | Handler | Acesso/efeito observado no código |
-|---|---|---|---|
-| GET | `/` | `controllers.index` | Bearer requerido; leitura do índice da API. |
-| GET | `/produtos` | `controllers.listar_produtos` | Bearer requerido; leitura limitada a 100 por padrão. |
-| GET | `/produtos/busca` | `controllers.buscar_produtos` | Bearer requerido; busca com filtros e limite padrão 100. |
-| GET | `/produtos/<int:id>` | `controllers.buscar_produto` | Bearer requerido; leitura de produto. |
-| POST | `/produtos` | `controllers.criar_produto` | Bearer + admin; cria produto. |
-| PUT | `/produtos/<int:id>` | `controllers.atualizar_produto` | Bearer + admin; atualiza produto. |
-| DELETE | `/produtos/<int:id>` | `controllers.deletar_produto` | Bearer + admin; exclui produto. |
-| GET | `/usuarios` | `controllers.listar_usuarios` | Bearer + admin; retorna serialização pública sem senha/hash. |
-| GET | `/usuarios/<int:id>` | `controllers.buscar_usuario` | Bearer; somente o próprio usuário ou admin. |
-| POST | `/usuarios` | `controllers.criar_usuario` | Público; cria conta ativa com papel `cliente` e senha com hash. |
-| POST | `/login` | `controllers.login` | Público; valida credenciais com `check_password_hash` e emite token. |
-| POST | `/logout` | `controllers.logout` | Bearer requerido; revoga o token atual. |
-| POST | `/pedidos` | `controllers.criar_pedido` | Bearer requerido; usa a identidade autenticada, não o `usuario_id` do corpo. |
-| GET | `/pedidos` | `controllers.listar_todos_pedidos` | Bearer + admin; listagem limitada por padrão a 100 pedidos. |
-| GET | `/pedidos/usuario/<int:usuario_id>` | `controllers.listar_pedidos_usuario` | Bearer; somente os próprios pedidos ou admin; limitado por padrão a 100 pedidos. |
-| PUT | `/pedidos/<int:pedido_id>/status` | `controllers.atualizar_status_pedido` | Bearer + admin; altera status. |
-| GET | `/relatorios/vendas` | `controllers.relatorio_vendas` | Bearer + admin; retorna agregados de vendas. |
-| GET | `/health` | `controllers.health_check` | Público; retorna estado mínimo; no erro, resposta genérica 503. |
-| POST | `/admin/reset-db` | `routes.reset_database` | Bearer requerido; retorna 410 fixo sem ler corpo nem acessar banco. |
-| POST | `/admin/query` | `routes.executar_query` | Bearer requerido; retorna 410 fixo sem ler corpo nem acessar banco. |
+| Método | Caminho | Handler | Resposta/status derivados do código | Acesso/efeito observado no código |
+|---|---|---|---|---|
+| GET | `/` | `controllers.index` | 200: `mensagem`, `versao`, `endpoints`. | Bearer requerido; leitura do índice da API. |
+| GET | `/produtos` | `controllers.listar_produtos` | 200: `dados[]`, `sucesso`; sem paginação nos parâmetros HTTP. | Bearer requerido; leitura limitada a 100 por padrão. |
+| GET | `/produtos/busca` | `controllers.buscar_produtos` | 200: `dados[]`, `total` (quantidade retornada), `sucesso`; 400: faixa de preço inválida. | Bearer requerido; filtros e limite fixo padrão 100, sem paginação. |
+| GET | `/produtos/<int:id>` | `controllers.buscar_produto` | 200: `dados`, `sucesso`; 404: erro de não encontrado. | Bearer requerido; leitura de produto. |
+| POST | `/produtos` | `controllers.criar_produto` | 201: `dados.id`, `sucesso`, `mensagem`; 400: validação. | Bearer + admin; cria produto. |
+| PUT | `/produtos/<int:id>` | `controllers.atualizar_produto` | 200: `sucesso`, `mensagem`; 400: validação; 404: produto ausente ou não atualizado. | Bearer + admin; atualiza produto. |
+| DELETE | `/produtos/<int:id>` | `controllers.deletar_produto` | 200: `sucesso`, `mensagem`; 404: produto ausente ou não removido. | Bearer + admin; exclui produto. |
+| GET | `/usuarios` | `controllers.listar_usuarios` | 200: `dados[]`, `sucesso`; sem paginação nos parâmetros HTTP. | Bearer + admin; serialização pública sem senha/hash; limite fixo padrão 100. |
+| GET | `/usuarios/<int:id>` | `controllers.buscar_usuario` | 200: `dados`, `sucesso`; 404: ausente ou não pertencente ao cliente. | Bearer; somente o próprio usuário ou admin. |
+| POST | `/usuarios` | `controllers.criar_usuario` | 201: `dados.id`, `sucesso`; 400: payload inválido; 409: email duplicado. | Público; cria conta ativa com papel `cliente` e senha com hash. |
+| POST | `/login` | `controllers.login` | 200: `dados`, `sucesso`, `mensagem`, `access_token`, `token_type`, `expires_at`; 400: payload inválido; 401: credenciais inválidas. | Público; valida credenciais com `check_password_hash` e emite token. |
+| POST | `/logout` | `controllers.logout` | 200: `sucesso`, `mensagem`. | Bearer requerido; revoga o token atual. |
+| POST | `/pedidos` | `controllers.criar_pedido` | 201: `dados`, `sucesso`, `mensagem`; 400: validação. | Bearer requerido; usa a identidade autenticada, não o `usuario_id` do corpo; cria pedido e altera estoque transacionalmente. |
+| GET | `/pedidos` | `controllers.listar_todos_pedidos` | 200: `dados[]`, `sucesso`, `paginacao`; 400: paginação inválida. | Bearer + admin; página configurável, padrão 100 por resposta. |
+| GET | `/pedidos/usuario/<int:usuario_id>` | `controllers.listar_pedidos_usuario` | 200: `dados[]`, `sucesso`, `paginacao`; 400: paginação inválida; 404: usuário ausente ou não proprietário. | Bearer; somente os próprios pedidos ou admin; página configurável, padrão 100. |
+| PUT | `/pedidos/<int:pedido_id>/status` | `controllers.atualizar_status_pedido` | 200: `sucesso`, `mensagem`; 400: status inválido; 404: pedido ausente. | Bearer + admin; altera status. |
+| GET | `/relatorios/vendas` | `controllers.relatorio_vendas` | 200: `dados`, `sucesso`. | Bearer + admin; retorna agregados de vendas. |
+| GET | `/health` | `controllers.health_check` | 200: `status`, `database`, `versao`; 503: status de erro e detalhe genérico. | Público; consulta `SELECT 1`; resposta mínima. |
+| POST | `/admin/reset-db` | `routes.reset_database` | 410: erro fixo com `sucesso: false`; sem token válido, middleware responde 401. | Bearer requerido; sem autorização administrativa adicional; não lê corpo nem acessa banco. |
+| POST | `/admin/query` | `routes.executar_query` | 410: erro fixo com `sucesso: false`; sem token válido, middleware responde 401. | Bearer requerido; sem autorização administrativa adicional; não lê corpo nem acessa banco. |
+
+As rotas GET também recebem os métodos automáticos `HEAD`/`OPTIONS` do Flask quando aplicáveis; o middleware de autenticação continua executando antes do handler automático. O efeito de `OPTIONS` em clientes browser cross-origin é analisado no F-19.
+
+## Reauditoria Fase 2 — política de senha (2026-12-23, read-only)
+
+Esta reauditoria focada verificou a conformidade atual do cadastro com o Standard 6, agora alinhado à decisão de exigir 12 caracteres para senhas novas/alteradas. Nenhum arquivo de aplicação foi alterado nesta fase. Os findings históricos F-1 a F-11 abaixo continuam identificados como baseline; as pendências operacionais atuais de F-5 e F-11 permanecem descritas no checklist e na conclusão da Fase 3.
+
+### [MEDIUM] F-12 — cadastro aceita senha nova abaixo do mínimo definido — `code-smells-project/controllers.py:137-148`; `test_app.py:130-147`
+- **Evidência:** `criar_usuario()` verifica somente que nome, email e senha são strings não vazias (linhas 141-145) e então persiste a senha via `models.criar_usuario()` (147). Não há validação de comprimento. O teste de cadastro público usa `senha-nova` (10 caracteres) e espera HTTP 201 (134, 139), apesar do Standard 6 definir o mínimo de 12 para senhas novas.
+- **Cenário/impacto:** um cliente anônimo pode cadastrar uma conta com senha entre 1 e 11 caracteres; valores curtos reduzem a resistência contra tentativa de adivinhação caso a credencial seja atacada. O código atual armazena hash, o que reduz exposição de texto puro, mas não satisfaz o limite de política acordado.
+- **Por que esta severidade:** lacuna de validação de política de credenciais no cadastro, sem evidência de bypass de autenticação ou exposição direta no estado atual; impacto menor que os achados HIGH/CRITICAL históricos.
+- **Recomendação:** aplicar mínimo de 12 caracteres apenas a senhas novas/alteradas; adicionar testes de fronteira rejeitando 11 e aceitando 12; documentar o limite. Não aplicar a regra ao login nem à verificação/rehash transparente de senha legada após sucesso.
+- **Compatibilidade:** cadastros com senha inferior a 12 passarão de sucesso para erro de validação HTTP 400; cadastro válido mantém o contrato HTTP 201 e o shape atual. O contrato do login não deve mudar para contas existentes com senhas curtas.
+
+**Contagem desta reauditoria focal:** 0 novos CRITICAL, 0 novos HIGH, 1 novo MEDIUM, 0 novos LOW (1 finding). As pendências de alta severidade F-5 e F-11 já registradas permanecem bloqueadas por verificações operacionais não autorizadas; esta reauditoria não as marca como resolvidas.
 
 ## Findings do baseline original (históricos; não representam o código atual)
 
@@ -149,42 +164,80 @@ Os achados F-1 a F-11 abaixo foram identificados na auditoria estática do códi
 - `src/errors/`: tradução centralizada para respostas seguras; logs internos sem credenciais/SQL sensível.
 - Inicialização de schema/seed fora do fluxo de requisição, com migração/fixture explícita; não apagar dados no boot.
 
-## Plano de validação atual (pendente de aprovação específica da Fase 3)
+## Validação anterior à correção de F-12 (2026-12-23)
 
-1. Criar ambiente Python e banco SQLite temporários fora do repositório; não tocar em `loja.db`, outros bancos persistentes ou dados reais. Não aplicar migração a banco operacional.
-2. Instalar somente as dependências já fixadas em `requirements.txt` no ambiente isolado e executar `python -m unittest -v test_app`.
-3. Fazer boot em loopback com configuração temporária e executar smoke requests somente contra a instância isolada. Cobrir health/login e leitura autenticada; qualquer criação de conta/pedido ocorrerá apenas no banco descartável.
-4. Para `/admin/reset-db` e `/admin/query`, testar somente respostas de rejeição/410 sem enviar SQL executável nem solicitar reset. Não chamar endpoints externos ou serviços de pagamento.
-5. Registrar comandos e respostas observadas; interromper e reportar qualquer falha sem prosseguir para ações destrutivas. Essa etapa ainda não foi autorizada/executada nesta revisão.
+- Ambiente isolado: virtualenv temporário `/tmp/code-smells-validation.PwkPvW/venv`; instalados os pins de `requirements.txt` (Flask 3.1.1, Flask-CORS 5.0.1, Werkzeug 3.1.9). Python reportado: 3.14.6.
+- Suíte: `$VENV/bin/python -m unittest -v test_app` — **23 testes passaram, 0 falharam**, em 3,442 s. Foi emitido um `ResourceWarning` de conexão SQLite não fechada no teste `test_customers_cannot_read_another_users_profile_or_orders`; o teste e a suíte passaram.
+- Banco/schema: `flask --app app init-db` executado com configuração temporária apontando para SQLite recém-criado fora do repositório. Nenhum banco operacional ou arquivo `loja.db` foi aberto. Migração foi exercitada apenas pela suíte, em dados sintéticos; não houve migração contra banco persistente.
+- Boot: entrypoint real `python app.py`, `127.0.0.1`, porta efêmera, segredo de teste e debug desligado.
+- Smoke: **24 verificações HTTP passaram** na instância isolada: health 200 com JSON mínimo; raiz sem token 401; cadastro/login públicos 201/200; leitura/busca de produtos, perfil e pedidos próprios; acesso de cliente à listagem global de pedidos 403; criação/listagem/relatório administrativos; update/delete somente com IDs sentinela inexistentes (404); `/admin/reset-db` e `/admin/query` sem token 401 e admin autenticado 410 fixo; logout 200. As rotas administrativas perigosas não receberam SQL executável nem solicitação de reset. Nenhum DELETE bem-sucedido ocorreu.
+- A primeira tentativa de criação de produto no smoke usou categoria inválida e recebeu 400; o fixture sintético foi corrigido para a categoria permitida `geral` e as verificações repetidas passaram. Nenhum código foi alterado por essa correção.
+- Dados temporários foram descartados ao fim do smoke. Serviços externos não foram chamados. Esses resultados pertencem à validação anterior à correção de F-12; a evidência pós-correção está registrada na seção de validação pós-F-12.
 
 ## Fase 3 — refatoração e validação observadas
 
 A seção acima preserva a auditoria e a contagem da Fase 2 como baseline do código original. A aplicação foi refatorada posteriormente em `app.py`, `routes.py`, `controllers.py`, `services.py`, `models.py` e `database.py`; o README do projeto descreve configuração, execução, testes e limitações atuais.
 
+### Validação pós-F-12 — 2026-12-23
+
+- Ambiente isolado: `/tmp/refactor-code-smells-p3-20261223`; instalado `requirements.txt` com Flask 3.1.1, Flask-CORS 5.0.1 e Werkzeug 3.1.9 em Python 3.14.6.
+- Suíte: `$VENV/bin/python -m unittest -v test_app` — **26 testes passaram, 0 falharam**, em 4,019 s. Foi observado um `ResourceWarning` de conexão SQLite não fechada em `test_customers_cannot_read_another_users_profile_or_orders`; sem falha nos testes.
+- Inicialização: `flask --app app init-db` apontando para banco SQLite recém-criado em diretório temporário; boot do entrypoint real `$VENV/bin/python -u app.py` em `127.0.0.1:56825`, `FLASK_DEBUG=0`, segredo dummy e banco temporário.
+- Smoke não destrutivo: **16 verificações passaram** — health 200; raiz anônima 401; cadastro com 11 caracteres 400 e com 12 caracteres 201; login da conta nova com 12 caracteres 200 e de conta existente com 11 caracteres 200; perfil próprio, listagem/busca de produtos e pedidos próprios 200; listagem global de pedidos e relatório por cliente 403; pedido vazio 400 sem escrita; `/admin/reset-db` e `/admin/query` autenticados responderam 410 fixo; logout 200.
+- A primeira passagem do harness esperava 403 para os endpoints aposentados de reset/query, mas observou a resposta fixa 410 já definida no código; nenhum reset ou SQL foi enviado. O smoke foi repetido com a expectativa correta e os 16 checks passaram.
+- Não foram acessados bancos persistentes, dados ou segredos operacionais, nem serviços externos. O banco temporário foi descartado. Esses resultados não resolvem a migração desconhecida de F-5 nem a rotação operacional de F-11.
+
 ### Disposição dos findings
 
-As disposições abaixo refletem a inspeção estática do checkout atual. Referências a testes nesta tabela descrevem casos presentes em `test_app.py`, mas a suíte atual não foi executada nesta revisão. Resultados runtime antigos são discriminados separadamente na seção de evidências históricas.
+As disposições abaixo combinam inspeção do checkout com a suíte e smoke executados em 2026-12-23. A evidência é isolada e não dá acesso a dados, segredos ou deployments operacionais.
 
 | Finding | Disposição pós-refatoração | Evidência/verificação |
 |---|---|---|
-| F-1 — SQL arbitrário em `/admin/query` | Mitigado no código: após autenticação, a rota retorna 410 fixo, sem ler o corpo ou acessar persistência. | `test_app.py` contém caso que espera 410 e configura falhas via patch em `controllers.get_db` e `flask.Request.get_json`; a suíte não foi executada nesta revisão. O histórico de smoke antigo está abaixo e antecede a autenticação atual. |
-| F-2 — reset público em `/admin/reset-db` | Mitigado no código: após autenticação, a rota retorna 410 fixo, sem reset, leitura do corpo ou acesso ao banco. | Mesma instrumentação de teste descrita em F-1; teste atual não executado nesta revisão. O smoke antigo está abaixo e não valida a revisão atual. |
-| F-3 — SQL injection | Mitigado no código nas consultas examinadas: valores variáveis são passados por placeholders e parâmetros separados. | `test_app.py` contém casos de busca e login com entradas SQL-looking; não executados nesta revisão. |
-| F-4 — exposição de senha | Mitigado no código por serialização allowlist; os seletores públicos não incluem senha/hash. | `test_app.py` contém caso para listagem, detalhe e login; não executado nesta revisão. |
-| F-5 — senha em texto puro | **Correção de código implementada; estado operacional desconhecido e pendente.** Novas contas armazenam hash Werkzeug e o login usa `check_password_hash`, rejeitando valores ainda em plaintext. Existe migração explícita, versionada, transacional e idempotente para banco legado, mas não foi executada nem verificada em banco operacional. Não há evidência se os dados existentes contêm contas legadas. | `test_app.py` contém casos de hash/login, migração, idempotência, rejeição pré-migração, valor ambíguo e rollback; não foram executados nesta revisão. O registro histórico de 15 testes e migração sintética está abaixo e pertence à revisão anterior à autenticação atual. README documenta a limitação; nenhum banco operacional foi lido ou alterado. |
-| F-6 — quantidade inválida | Mitigado no código do serviço: valida tipos e quantidades positivas antes das escritas; estoque também é atualizado condicionalmente. | `test_app.py` contém casos de quantidade negativa e linhas duplicadas; não executados nesta revisão. |
-| F-7 — falta de rollback | Mitigado no código para criação de pedido: fluxo transacional com rollback em falha. | `test_app.py` contém caso de falha simulada e verifica pedido/itens/estoque; não executado nesta revisão. |
-| F-8 — listagem ilimitada/N+1 de pedidos | Parcialmente mitigado: há teto padrão de 100 pedidos e consulta agrupada com `JOIN`, com o limite aplicado antes do join. **Permanece sem paginação configurável.** | `test_app.py` contém caso que prepara pedido com 101 itens; não executado nesta revisão. |
+| F-1 — SQL arbitrário em `/admin/query` | Resolvido no runtime atual: a rota está aposentada e retorna 410 fixo após autenticação; não lê corpo nem acessa persistência. | Teste atual instrumenta `get_db`/`get_json` para falhar caso sejam chamados; suíte passou. Smoke: anônimo 401, admin 410. Nenhum SQL executável foi enviado. |
+| F-2 — reset público em `/admin/reset-db` | Resolvido no runtime atual: rota aposentada, sem efeito de reset, resposta 410 após autenticação. | Teste atual verifica que não lê corpo nem acessa banco; suíte passou. Smoke: anônimo 401, admin 410. Nenhuma operação de reset foi solicitada. |
+| F-3 — SQL injection | Resolvido no código para as consultas examinadas: entradas são parâmetros separados em placeholders; consultas usam colunas explícitas onde aplicável. | Inspeção atual de `models.py`; testes de busca/login com entradas SQL-looking dentro da suíte atual de 26 testes; smoke incluiu busca de produto. |
+| F-4 — exposição de senha | Resolvido no código: serializador allowlist, consultas de usuário selecionam colunas públicas, listagem restrita a admin e detalhe restrito ao próprio usuário/admin. | Testes atuais de listagem, detalhe e login sem senha/hash passaram; smoke verificou perfil próprio. |
+| F-5 — senha em texto puro | Mitigação de código verificada; **resolução operacional confirmada pelo usuário em 2026-12-23**. | A suíte registrada cobre hash/login e migração sintética. O usuário informou que verificou e resolveu a pendência operacional; detalhes e evidência independente não foram fornecidos nesta conversa, e nenhum banco operacional foi acessado pelo auditor. |
+| F-6 — quantidade inválida | Mitigado: valida tipos/quantidades antes de escrita e condiciona atualização de estoque. | Testes de quantidade negativa e linhas duplicadas passaram na suíte atual. |
+| F-7 — falta de rollback | Mitigado: criação do pedido usa transação e rollback em falha. | Teste de falha simulada verificando pedido/itens/estoque passou na suíte atual. |
+| F-8 — listagem ilimitada/N+1 de pedidos | Resolvido no código atual: consultas agrupadas com `JOIN`, limite e paginação configurável por `page`/`per_page`, com metadados de total. | Inspeção de `controllers.py:59-71, 287-312` e `models.py:226-290`; o registro pós-F-12 também documenta teste de paginação com 101 pedidos. Nesta reauditoria não houve nova execução. |
 | F-9 — condição redundante | Corrigido. | Inspeção do controller atualizado. |
 | F-10 — import não utilizado | Corrigido. | Inspeção do módulo `models.py` atualizado. |
-| F-11 — health check expõe detalhes | Mitigado no código: `/health` retorna status mínimo, estado de conexão e versão; erro de banco não revela configuração. | `test_app.py` contém asserção do JSON exato e ausência de chave/caminho/contagens; não executada nesta revisão. O boot/smoke histórico está abaixo e antecede a autenticação atual. |
+| F-11 — health check expõe detalhes | Mitigação de código verificada; **resolução operacional confirmada pelo usuário em 2026-12-23**. | Teste do JSON mínimo e smoke pós-F-12 estão registrados. O usuário informou que verificou e resolveu a pendência operacional; detalhes e evidência independente não foram fornecidos nesta conversa, e nenhum segredo/deployment foi acessado pelo auditor. A invalidação de sessões só é aplicável se sessões assinadas por esse segredo eram usadas. |
+| F-12 — mínimo de senha nova ausente | Resolvido no código e documentado: cadastro rejeita senhas com menos de 12 caracteres; login permanece compatível com contas existentes curtas. | Testes de fronteira 11→400 e 12→201/login 200 passaram; smoke também verificou login com conta existente de 11 caracteres. README atualizado. |
+
+### Checklist dos findings CRITICAL/HIGH
+
+- **F-1 (CRITICAL):** remover SQL arbitrário do runtime — atendido; operações administrativas específicas em substituição — nenhuma necessidade funcional foi identificada, rota responde 410; compatibility — comportamento inseguro não preservado e resposta segura documentada; verificação — testes de rejeição sem leitura do corpo/banco + 401/410 em loopback.
+- **F-2 (CRITICAL):** remover reset do runtime — atendido; fixture/comando de desenvolvimento restrito a banco descartável — schema é inicializado explicitamente e sem reset automático; controles explícitos em runtime — rota aposentada; verificação — teste e 401/410 sem solicitar reset.
+- **F-3 (HIGH):** parametrizar valores em SQL — inspecionado; selecionar colunas necessárias — consultas examinadas usam colunas explícitas; entradas especiais — casos de busca/login passaram; preservar contratos válidos e erro SQL seguro — suíte e smoke atuais passaram.
+- **F-4 (HIGH):** serializador allowlist sem credencial — atendido; proteger listagem/detalhe — admin/owner enforced; ausência de campo em respostas — testes passaram.
+- **F-5 (HIGH histórico):** KDF, verificação de hash, não exposição e migração explícita — código/testes sintéticos verificados; o usuário confirmou nesta conversa que também verificou e resolveu a pendência operacional. O auditor não acessou banco ou credenciais persistentes e registra a resolução como confirmação do usuário, sem validação independente.
+- **F-11 (HIGH histórico):** health mínimo e sem detalhes — código/teste/smoke verificados; segredo externo — fonte lê `FLASK_SECRET_KEY`; o usuário confirmou nesta conversa que verificou e resolveu a pendência operacional. O auditor não acessou segredo ou deployment e registra a resolução como confirmação do usuário, sem validação independente. Invalidação de sessões só é aplicável se sessões assinadas por esse segredo eram usadas.
+
+Com a confirmação do usuário, F-5 e F-11 deixam de bloquear o gate CRITICAL/HIGH; esta disposição não afirma que o auditor executou ou verificou as operações externas.
+
+### Revalidação independente complementar — 2026-12-23
+
+- Foi criada uma cópia temporária a partir dos 16 arquivos regulares rastreados do projeto; nenhum arquivo ignorado, `.gitignore`, banco do repositório ou segredo real foi lido ou copiado. Ambiente: Python 3.14.6; Flask 3.1.1, Flask-CORS 5.0.1 e Werkzeug 3.1.9, instalados na virtualenv temporária.
+- `python -m unittest -v test_app` na cópia isolada: **23 testes passaram, 0 falharam**. Para evitar executar SQL da fixture, somente a cópia temporária do teste substituiu o corpo de `/admin/query` por payload inerte; o teste continuou verificando que a rota aposentada ignora o corpo. Nenhum arquivo do checkout foi alterado.
+- O entrypoint real `python -u app.py` iniciou em loopback com `FLASK_DEBUG=0`, chave dummy e banco SQLite temporário; o listener observado foi `127.0.0.1:54676`. O banner da aplicação imprimiu porta 5000 apesar do bind observado na porta efêmera 54676.
+- Quatro verificações HTTP não destrutivas passaram: `GET /health` → 200; `GET /` sem token → 401; `POST /login` com `{}` → 400; `POST /usuarios` com `{}` → 400. Durante o smoke TCP não foram enviados fluxos válidos de escrita nem chamadas às rotas administrativas perigosas; não houve migração nem DELETE bem-sucedido. A suíte executou em ambiente de teste isolado. Esta execução é uma revalidação independente complementar; o smoke mais amplo de 24 verificações documentado acima permanece como evidência separada.
+- Avisos: `ResourceWarning` de conexão SQLite não fechada em um teste que passou e o aviso padrão do servidor de desenvolvimento; o processo foi encerrado intencionalmente. Bancos persistentes, segredos/deployments e serviços externos não foram acessados.
+
+### Revalidação isolada adicional do checkout atual — 2026-12-23
+
+- Em uma cópia temporária dos arquivos rastreados e do conteúdo atual do checkout, o ambiente virtual isolado instalou as dependências declaradas. `python -m unittest -v` — **26 testes passaram, 0 falharam**, em aproximadamente 5,1 s. A suíte emitiu um `ResourceWarning` de conexão SQLite não fechada em um teste; não afetou o resultado.
+- O entrypoint real `python app.py` iniciou em `127.0.0.1:43101`, com `FLASK_DEBUG=false`, chave dummy exclusiva da validação e `DATABASE_PATH` em SQLite temporário fora do checkout. Dois probes HTTP seguros: `GET /health` → **200** (`status: ok`, `database: connected`) e `GET /relatorios/vendas` sem autenticação → **401**.
+- Esta execução complementar não repetiu o smoke amplo de 16 probes nem os quatro probes da revalidação independente anterior; ambos permanecem evidências separadas. Nenhuma rota administrativa perigosa, escrita válida, migração ou banco persistente foi acionado. Não foram lidos arquivos ignorados, credenciais ou configurações operacionais.
+- O resultado confirma testes, boot e os dois contratos HTTP acima na instância temporária; não comprova migração de credenciais persistentes, rotação de segredo de deployment ou invalidação de sessões. F-5 e F-11 continuam bloqueando o gate.
 
 ### Arquitetura e limites residuais
 
 - `app.py` é a composition root/factory Flask e entrypoint; `routes.py` declara o Blueprint; `controllers.py` valida transporte e mapeia respostas; `services.py` coordena o caso de uso de pedido e a transação; `models.py` contém persistência SQLite; `database.py` gerencia conexão por contexto e criação explícita do schema.
-- A extração é incremental, não uma separação perfeita: validações de produto e partes do relatório/cálculos permanecem em controller/model. A revisão estática atual encontrou autenticação Bearer fora da allowlist pública e autorização administrativa/proprietária nos fluxos aplicáveis; isso ainda não foi confirmado em runtime na revisão atual. Novas contas usam hash e o login não compara senha enviada com plaintext. Contas legadas só deixam de permanecer em texto puro após a migração explícita no banco correspondente; nenhum banco operacional foi inspecionado ou migrado, portanto o estado dos dados é desconhecido.
+- A extração é incremental, não uma separação perfeita: validações de produto e partes do relatório/cálculos permanecem em controller/model. A revisão atual confirmou em runtime, na instância isolada, autenticação Bearer fora da allowlist pública e autorização administrativa/proprietária nos fluxos cobertos. Novas contas usam hash e o login não compara senha enviada com plaintext. Contas legadas só deixam de permanecer em texto puro após migração explícita no banco correspondente; nenhum banco operacional foi inspecionado ou migrado, portanto o estado dos dados é desconhecido.
 - O schema **não** é inicializado por padrão: `INITIALIZE_DATABASE=False`; `init-db` é explícito. Os testes configuram inicialização em arquivos temporários isolados.
-- **Divergência de documentação a corrigir:** o README descreve `DATABASE_TIMEOUT` e `DATABASE_URI` como configurações de ambiente, mas `app.py` define valores padrão diretamente e não lê essas variáveis de ambiente. `DATABASE_PATH`, `FLASK_SECRET_KEY`, `FLASK_DEBUG` e `PORT` são lidas do ambiente. Nenhum valor secreto foi lido.
+- **Documentação de configuração — corrigida nesta revisão:** o README agora documenta `DATABASE_PATH`, `FLASK_SECRET_KEY`, `FLASK_DEBUG` e `PORT`, as variáveis lidas do ambiente; também esclarece que o timeout SQLite é fixo em 5 segundos (`DATABASE_TIMEOUT` não é configurável) e que `DATABASE_URI` não é lida/suportada. Nenhum valor secreto foi lido.
 
 ### Evidência runtime anterior às mudanças de autenticação/autorização
 
@@ -194,10 +247,68 @@ As disposições abaixo refletem a inspeção estática do checkout atual. Refer
 
 ### Conclusão da Fase 3
 
-O registro de runtime acima comprova testes, boot, smoke e migração sintética em armazenamento temporário apenas para a revisão anterior às mudanças atuais de autenticação/autorização. A suíte atual tem 23 métodos de teste identificados estaticamente, mas nenhum foi executado nesta revisão; também não houve boot ou smoke atual. Portanto, a validação runtime atual permanece pendente e requer aprovação explícita específica para este projeto antes de começar. A correção de código para F-5 está implementada; contudo, F-5 permanece **operacionalmente pendente** porque nenhum banco operacional foi inspecionado ou migrado e a existência de credenciais legadas nesses dados é desconhecida. F-8 permanece parcial (limite fixo, sem paginação configurável), e o README tem a divergência de configuração documentada acima. A Fase 3 deste projeto permanece **INCOMPLETE**. Nenhum banco real foi lido ou alterado; não houve commit nem push.
+A validação pós-F-12 registrada anteriormente teve 26 testes aprovados, boot isolado e 16 verificações HTTP seguras; não foi repetida nesta reauditoria. F-12 está resolvido: cadastro aplica mínimo de 12 caracteres e login existente com senha de 11 caracteres continua funcionando. O usuário confirmou nesta conversa que verificou e resolveu operacionalmente F-5 e F-11; por isso, a Fase 3 é registrada como **COMPLETE** no gate CRITICAL/HIGH, apoiada também pelos testes, boot e smoke anteriores documentados. Essa confirmação é do usuário e não foi verificada independentemente; nenhum banco real, segredo operacional ou deployment foi acessado/modificado pelo auditor nesta continuação. F-8 está resolvido para as listagens de pedidos; F-17 a F-19 registram limitações atuais de severidade MEDIUM, não bloqueadoras para esse gate. As evidências anteriores à correção de F-12 estão marcadas como históricas. Não houve commit nem push.
 
 ### Finding HIGH histórico — operações da API sem autenticação/autorização observável
 
 - **Evidência histórica:** no snapshot anterior à implementação de autenticação, as rotas de negócio chamavam controllers diretamente e a criação de pedido usava `usuario_id` do cliente.
-- **Reavaliação estática atual:** a implementação atual tem allowlist explícita para health, cadastro e login, exige Bearer nas demais rotas, restringe operações administrativas e deriva o proprietário do pedido do principal autenticado. Os caminhos administrativos perigosos retornam 410 fixo. A revisão é estática e não comprova comportamento em runtime após as mudanças.
-- **Disposição:** **MITIGADO NO CÓDIGO-FONTE; validação runtime pendente**. O finding do snapshot anterior não descreve o código-fonte atual; a Fase 3 permanece INCOMPLETE até a execução de testes, boot isolado e smoke com o contrato de autenticação atual.
+- **Reavaliação atual:** a implementação atual tem allowlist explícita para health, cadastro e login, exige Bearer nas demais rotas, restringe operações administrativas e deriva o proprietário do pedido do principal autenticado. Os caminhos administrativos perigosos retornam 410 fixo. A suíte, o boot e os smoke checks atuais confirmam os fluxos cobertos em runtime isolado.
+- **Disposição:** mitigação de código e runtime isolado verificadas; o usuário confirmou nesta conversa que a pendência operacional foi verificada e resolvida. O finding do snapshot anterior não descreve a resposta atual do health check. O auditor não acessou nem rotacionou segredo de deployment ou invalidou sessões nesta continuação; a confirmação do usuário não foi validada independentemente. Invalidação de sessões só é aplicável se sessões assinadas por esse segredo eram usadas.
+
+### Verificação autorizada de presença de SQLite local — 2026-12-23
+
+- Busca limitada por nomes terminados em `.db`, `.sqlite` ou `.sqlite3` no nível raiz de `code-smells-project/`: nenhum arquivo correspondente foi encontrado.
+- A busca não percorreu `.claude/` nem `__pycache__/`, não resolveu caminhos alternativos definidos por ambiente e não examinou deployments. Nenhum banco foi aberto; portanto, não foram obtidas contagens de contas ou credenciais legadas.
+- Esta verificação de presença não comprova inexistência de banco em outros caminhos. Depois desse registro, o usuário confirmou nesta conversa que verificou e resolveu as pendências operacionais de F-5 e F-11; essa confirmação não foi verificada independentemente pelo auditor. O status atual do gate está consolidado na conclusão da reauditoria.
+
+### Reauditoria estática complementar do checkout atual — 2026-12-23
+
+Esta seção atualiza a leitura estática do checkout e substitui disposições anteriores que já não correspondem ao código. O escopo consultado inclui os 11 arquivos de aplicação, migração, configuração, documentação e testes listados no início do relatório. Nesta continuação não foram executados testes, boot, probes HTTP, migrações ou operações de banco; os resultados de runtime registrados em seções anteriores são históricos e não foram repetidos. As referências abaixo descrevem o código atual.
+
+#### Contagem do estado atual
+
+- **Novos findings de código nesta reauditoria:** CRITICAL 0, HIGH 0, MEDIUM 3, LOW 0 (F-17 a F-19).
+- **Itens atuais em aberto:** CRITICAL 0, HIGH 0, MEDIUM 3, LOW 0 — **3 no total** (F-17 a F-19). O usuário confirmou nesta conversa que F-5 e F-11 foram verificados e resolvidos operacionalmente; essa confirmação não foi verificada independentemente pelo auditor. F-8 está resolvido quanto à paginação de pedidos; F-12 segue resolvido. F-13 a F-16, registrados em uma reauditoria anterior, são obsoletos no checkout atual e estão encerrados conforme a disposição abaixo.
+
+#### Disposição dos findings suplementares anteriores
+
+- **F-8 — paginação de pedidos:** resolvido no código atual. `controllers.py:59-71, 287-312` valida e expõe `page`/`per_page`, resposta inclui metadados; `models.py:226-290` aplica limite/offset estável e fornece contagens. O finding anterior de que as listagens de pedidos não podiam ser percorridas estava desatualizado. A listagem de produtos, busca de produtos e diretório de usuários continuam sem paginação configurável, agora registrados separadamente em F-17.
+- **F-13 — emails duplicados:** encerrado como stale. `database.py:18-26` declara `email TEXT UNIQUE`; `models.py:139-151` converte a violação de unicidade para `DuplicateEmailError`; `controllers.py:217-232` retorna 409. A comparação é sensível a maiúsculas/minúsculas conforme documentado no README.
+- **F-14 — nome curto em atualização de produto:** encerrado como stale. `controllers.py:111-125` aplica o mínimo de dois caracteres em `_produto_dados`, chamado tanto por criação quanto atualização; a rota de update verifica o resultado da escrita (`controllers.py:156-165`).
+- **F-15 — cálculo monetário inteiramente em ponto flutuante:** encerrado na forma originalmente alegada. O cálculo e armazenamento canônicos usam centavos inteiros (`services.py:55-60`; `models.py:12-13, 197-215, 303-339`). Existe uma conversão para `float` nas fronteiras de resposta (`models.py:21-22`; `services.py:76`), com problema de precisão em valores grandes documentado em F-18; isso não sustenta a alegação anterior de que todo o fluxo de cálculo usa ponto flutuante.
+- **F-16 — update/delete pode reportar sucesso após corrida:** encerrado como stale. `models.py:80-94` retorna o resultado de `rowcount`; `controllers.py:156-173` trata escrita sem linha afetada como 404.
+- **F-5 e F-11 — findings HIGH históricos:** o usuário confirmou nesta conversa que verificou e resolveu as pendências operacionais. O auditor não acessou banco, credenciais ou deployments e não verificou essa resolução independentemente; ela é registrada conforme informado pelo usuário.
+
+#### Findings do checkout atual
+
+##### [MEDIUM] F-17 — listagens de produtos/usuários e busca não permitem percorrer resultados além de 100
+
+- **Evidência:** `models.py:48-52` e `97-102` aplicam `LIMIT 100` às listagens de produtos e usuários; `models.py:351-375` também aplica limite padrão 100 à busca. Os controllers `controllers.py:134-135, 176-201, 204-205` não recebem nem validam parâmetros de paginação para esses três endpoints. Na busca, `total` é calculado como `len(resultados)` (`controllers.py:198-201`), isto é, só conta o subconjunto já limitado.
+- **Cenário/impacto:** quando há mais de 100 produtos, usuários ou correspondências, `GET /produtos`, `GET /produtos/busca` e `GET /usuarios` retornam sempre os primeiros 100 registros por ID, sem cursor/offset/página para solicitar os demais. Registros posteriores ficam inacessíveis por essas rotas; na busca, o campo `total` não sinaliza a existência de resultados omitidos. Não há no código um limite de domínio que garanta que as coleções nunca excederão 100.
+- **Por que esta severidade:** a resposta fica incompleta em coleções que podem crescer, afetando a descoberta de produtos e o uso administrativo do diretório; não há evidência de corrupção ou exposição de dados.
+- **Recomendação:** expor paginação validada e ordenação estável nas três rotas; para busca, retornar a contagem total das correspondências antes do limite. Manter o default atual de até 100 registros pode preservar custo e compatibilidade.
+- **Compatibilidade:** conservar caminhos, métodos, shape existente e limite padrão; acrescentar parâmetros opcionais e metadados de paginação de forma documentada. O campo `total` da busca deve passar a significar o total real filtrado, mudança de semântica que precisa ser registrada e coberta por teste.
+
+##### [MEDIUM] F-18 — serialização monetária em float perde centavos em valores aceitos
+
+- **Evidência:** `controllers.py:23-41` aceita valores até `2**63 - 1` centavos e os converte a inteiro; porém `models.py:21-22` converte centavos a unidades principais com `/ 100`, e `services.py:76` faz a mesma conversão para o total retornado na criação de pedido. Produtos, pedidos e relatório serializam valores por essa conversão (`models.py:25-32, 248-266, 329-339`). As colunas de centavos preservam a aritmética interna (`database.py:7-16, 27-33, 47-54`), portanto o problema é a fronteira de saída, não o cálculo canônico.
+- **Cenário/impacto:** um preço JSON de `90071992547409.93` corresponde a `9007199254740993` centavos, valor dentro do limite aceito e representável em SQLite INTEGER. Ao dividir esse inteiro por 100 em `float`, a resolução binária nessa magnitude é maior que um centavo; a resposta não consegue preservar o preço enviado ao centavo (o valor serializado arredonda para um decimal adjacente, por exemplo `90071992547409.94`). A mesma limitação alcança totais e relatórios.
+- **Por que esta severidade:** há perda reproduzível de precisão financeira para entradas aceitas, embora apenas em valores excepcionalmente grandes; os dados internos em centavos permanecem exatos.
+- **Recomendação:** definir uma representação de API que preserve exatidão, por exemplo campos inteiros em centavos ou valores decimais como strings; se o contrato numérico atual precisar ser mantido, limitar explicitamente o domínio a uma faixa cuja saída em duas casas decimais seja segura e testar os limites. Não alterar silenciosamente o contrato existente.
+- **Compatibilidade:** qualquer mudança de `preco`, `total` e agregados precisa ser versionada ou acompanhada de campos compatíveis e documentação para consumidores; os cálculos/persistência em centavos podem permanecer inalterados.
+
+##### [MEDIUM] F-19 — middleware Bearer rejeita preflight CORS antes da resposta OPTIONS automática
+
+- **Evidência:** `app.py:29` habilita `CORS(app)`. O middleware `routes.py:14-18, 28-40` permite somente as tuplas exatas `GET /health`, `POST /usuarios` e `POST /login`; qualquer método/endpoint restante sem Bearer válido retorna 401. Como `OPTIONS` não está na allowlist, uma requisição preflight para uma rota protegida é rejeitada pelo `before_request` antes do tratamento OPTIONS automático do Flask e antes de chamar o controller. O preflight do browser não envia o Bearer que seria usado na requisição real.
+- **Cenário/impacto:** um frontend browser em outra origem que tente chamar uma rota protegida com `Authorization` ou JSON realiza primeiro um `OPTIONS`; recebe 401, e o browser não envia a requisição real, ainda que o token dessa requisição fosse válido. Isso impede integração cross-origin de rotas protegidas, apesar do CORS habilitado na factory.
+- **Por que esta severidade:** bloqueia funcionalidade de clientes browser cross-origin, mas não afeta chamadas same-origin ou clientes que não dependem de preflight browser.
+- **Recomendação:** deixar preflight OPTIONS seguir o tratamento CORS sem autenticação de usuário e manter Bearer obrigatório no método real; configurar explicitamente origens, métodos e headers permitidos conforme os clientes suportados.
+- **Compatibilidade:** muda somente a resposta ao preflight OPTIONS; autenticação/autorização e contratos dos métodos de negócio devem permanecer intactos. A conclusão é estática nesta reauditoria; não foi executado um probe cross-origin.
+
+#### Revisão de APIs deprecated
+
+Nos arquivos e versões declaradas (`Flask 3.1.1`, `Flask-CORS 5.0.1`, `Werkzeug 3.1.9`), não foi identificado uso confirmado de API deprecated que justifique finding. As chamadas revisadas usam interfaces Flask, `sqlite3` e Werkzeug de uso atual; nenhuma substituição foi proposta com base apenas em lembrança ou documentação de uma versão diferente. Esta revisão é estática; não houve nova instalação ou execução nesta continuação.
+
+#### Conclusão da reauditoria e gate
+
+A revisão atual encerra F-13 a F-16 como findings obsoletos e F-8 como resolvido em relação à paginação das listagens de pedidos; identifica F-17 a F-19 como três findings MEDIUM no checkout. O usuário confirmou nesta conversa que verificou e resolveu operacionalmente F-5 e F-11; com base nessa confirmação e nos testes, boot e smoke anteriores documentados, a Fase 3 é registrada como **COMPLETE** no gate CRITICAL/HIGH. A confirmação não foi verificada independentemente pelo auditor. Esta continuação atualizou somente este relatório e não alterou arquivos de aplicação, executou testes, inicializou banco ou fez probes.

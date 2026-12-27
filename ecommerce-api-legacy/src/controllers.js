@@ -12,7 +12,12 @@ function createControllers({ authenticationService, checkoutService, reportServi
 
         register: asyncRoute(async (req, res) => {
             const result = await authenticationService.register(req.body);
-            res.status(201).json(result);
+            res.status(202).json(result);
+        }),
+
+        verifyEmail: asyncRoute(async (req, res) => {
+            const result = await authenticationService.verifyEmail(req.body);
+            res.status(200).json(result);
         }),
 
         login: asyncRoute(async (req, res) => {
@@ -26,9 +31,36 @@ function createControllers({ authenticationService, checkoutService, reportServi
         }),
 
         checkout: asyncRoute(async (req, res) => {
-            const result = await checkoutService.checkout(req.body, req.auth.user.id);
+            const result = await checkoutService.checkout(
+                req.body,
+                req.auth.user.id,
+                req.get('Idempotency-Key'),
+            );
+            if (result.pending) {
+                res.set('Location', `/api/checkout/attempts/${result.attemptId}`);
+                res.status(202).json({
+                    msg: 'Pagamento em processamento',
+                    attempt_id: result.attemptId,
+                    state: result.state,
+                });
+                return;
+            }
             res.status(200).json({
                 msg: 'Sucesso',
+                enrollment_id: result.enrollmentId,
+            });
+        }),
+
+        checkoutAttemptStatus: asyncRoute(async (req, res) => {
+            const result = await checkoutService.getAttemptStatus(
+                req.params.attemptId,
+                req.auth.user.id,
+            );
+            res.status(200).json({
+                attempt_id: result.attemptId,
+                state: result.state,
+                amount: result.amount,
+                currency: result.currency,
                 enrollment_id: result.enrollmentId,
             });
         }),

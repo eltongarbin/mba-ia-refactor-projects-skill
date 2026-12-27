@@ -1,10 +1,14 @@
 @baseUrl = http://localhost:3000
+@verificationToken = cole_o_token_recebido_pelo_provedor_de_email
 @accessToken = cole_o_access_token_de_uma_conta_user_ou_admin
+@successCheckoutKey = exemplo-checkout-sucesso-001
+@declinedCheckoutKey = exemplo-checkout-recusado-001
+@attemptId = cole_attempt_id_de_uma_resposta_202
 
 ### Health público
 GET {{baseUrl}}/api/health
 
-### Criar conta comum (não concede role administrativa)
+### Solicitar cadastro de conta comum (resposta genérica 202; não concede token)
 POST {{baseUrl}}/api/register
 Content-Type: application/json
 
@@ -14,7 +18,15 @@ Content-Type: application/json
   "password": "senha-forte-de-exemplo"
 }
 
-### Login - copie access_token da resposta para @accessToken
+### Confirmar e-mail - use o token entregue pelo adaptador de e-mail
+POST {{baseUrl}}/api/verify-email
+Content-Type: application/json
+
+{
+  "token": "{{verificationToken}}"
+}
+
+### Login após confirmação - copie access_token da resposta para @accessToken
 POST {{baseUrl}}/api/login
 Content-Type: application/json
 
@@ -23,9 +35,10 @@ Content-Type: application/json
   "password": "senha-forte-de-exemplo"
 }
 
-### Checkout - sucesso (configure PAYMENT_MODE=demo em development/test)
+### Checkout - sucesso (PAYMENT_MODE=demo requer secret; use dados fictícios)
 POST {{baseUrl}}/api/checkout
 Authorization: Bearer {{accessToken}}
+Idempotency-Key: {{successCheckoutKey}}
 Content-Type: application/json
 
 {
@@ -33,15 +46,20 @@ Content-Type: application/json
   "card": "4111222233334444"
 }
 
-### Checkout - pagamento recusado (configure PAYMENT_MODE=demo em development/test)
+### Checkout - pagamento recusado (PAYMENT_MODE=demo requer secret; use dados fictícios)
 POST {{baseUrl}}/api/checkout
 Authorization: Bearer {{accessToken}}
+Idempotency-Key: {{declinedCheckoutKey}}
 Content-Type: application/json
 
 {
   "course_id": 1,
   "card": "5111222233334444"
 }
+
+### Consultar tentativa de checkout em processamento (copie attempt_id da resposta 202)
+GET {{baseUrl}}/api/checkout/attempts/{{attemptId}}
+Authorization: Bearer {{accessToken}}
 
 ### Relatório financeiro - requer token de uma conta admin provisionada operacionalmente
 GET {{baseUrl}}/api/admin/financial-report

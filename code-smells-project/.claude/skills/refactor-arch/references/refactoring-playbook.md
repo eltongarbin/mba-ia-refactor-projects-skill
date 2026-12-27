@@ -104,6 +104,8 @@ self.password_hash = generate_password_hash(password)
 ```
 Use an implementation appropriate to the framework and dependency versions. Plan a migration for existing hashes; do not silently invalidate accounts or log credentials.
 
+**Password policy:** Require a minimum of 12 characters for every new password and password change, using the same validation rule across registration and account-update flows. Do not apply the new-password minimum to login or to transparent rehashing of a successfully verified legacy password. Add boundary tests that reject values below 12 and accept a value of 12. Never log or return passwords or password hashes; migrate existing hashes explicitly and non-destructively.
+
 ## 7. Replace query-per-row enrichment with a bounded join/eager load
 
 **Before**

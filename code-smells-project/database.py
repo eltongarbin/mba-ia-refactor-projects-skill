@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS produtos (
     nome TEXT,
     descricao TEXT,
     preco REAL,
+    preco_centavos INTEGER NOT NULL,
     estoque INTEGER,
     categoria TEXT,
     ativo INTEGER DEFAULT 1,
@@ -17,7 +18,7 @@ CREATE TABLE IF NOT EXISTS produtos (
 CREATE TABLE IF NOT EXISTS usuarios (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nome TEXT,
-    email TEXT,
+    email TEXT UNIQUE,
     senha TEXT,
     tipo TEXT DEFAULT 'cliente',
     ativo INTEGER NOT NULL DEFAULT 1,
@@ -28,6 +29,7 @@ CREATE TABLE IF NOT EXISTS pedidos (
     usuario_id INTEGER,
     status TEXT DEFAULT 'pendente',
     total REAL,
+    total_centavos INTEGER NOT NULL,
     criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE IF NOT EXISTS auth_tokens (
@@ -47,7 +49,8 @@ CREATE TABLE IF NOT EXISTS itens_pedido (
     pedido_id INTEGER,
     produto_id INTEGER,
     quantidade INTEGER,
-    preco_unitario REAL
+    preco_unitario REAL,
+    preco_unitario_centavos INTEGER NOT NULL
 );
 """
 

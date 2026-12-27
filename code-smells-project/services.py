@@ -10,6 +10,9 @@ class OrderValidationError(ValueError):
     """An order violates a user-visible domain rule."""
 
 
+_SQLITE_MAX_INTEGER = 2**63 - 1
+
+
 def criar_pedido(usuario_id, itens):
     if type(usuario_id) is not int or usuario_id <= 0:
         raise OrderValidationError("Usuario ID é obrigatório")
@@ -40,7 +43,7 @@ def criar_pedido(usuario_id, itens):
 
         products = {}
         for produto_id, quantidade_total in quantities_by_product.items():
-            produto = models.get_produto_por_id(produto_id)
+            produto = models.get_produto_para_pedido(produto_id)
             if produto is None:
                 raise OrderValidationError(f"Produto {produto_id} não encontrado")
             if produto["estoque"] < quantidade_total:
@@ -49,15 +52,17 @@ def criar_pedido(usuario_id, itens):
                 )
             products[produto_id] = produto
 
-        total = sum(
-            products[produto_id]["preco"] * quantidade
+        total_centavos = sum(
+            products[produto_id]["preco_centavos"] * quantidade
             for produto_id, quantidade in normalized_items
         )
-        pedido_id = models.inserir_pedido(usuario_id, total)
+        if total_centavos > _SQLITE_MAX_INTEGER:
+            raise OrderValidationError("Total do pedido excede o limite permitido")
+        pedido_id = models.inserir_pedido(usuario_id, total_centavos)
         for produto_id, quantidade in normalized_items:
             produto = products[produto_id]
             models.inserir_item_pedido(
-                pedido_id, produto_id, quantidade, produto["preco"]
+                pedido_id, produto_id, quantidade, produto["preco_centavos"]
             )
 
         for produto_id, quantidade_total in quantities_by_product.items():
@@ -68,4 +73,4 @@ def criar_pedido(usuario_id, itens):
                     f"Estoque insuficiente para {products[produto_id]['nome']}"
                 )
 
-    return {"pedido_id": pedido_id, "total": total}
+    return {"pedido_id": pedido_id, "total": total_centavos / 100}

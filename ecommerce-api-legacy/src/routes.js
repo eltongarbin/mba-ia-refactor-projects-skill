@@ -74,11 +74,13 @@ function createAuthRateLimiter({ windowMs, maxRequests }) {
     };
 }
 
-function createApiRouter({ db, config, paymentProcessor }) {
+function createApiRouter({ db, config, paymentProcessor, authenticationService }) {
     const router = express.Router();
     const controllers = createControllers({
-        authenticationService: createAuthenticationService(db),
-        checkoutService: createCheckoutService(db, paymentProcessor),
+        authenticationService: authenticationService || createAuthenticationService(db),
+        checkoutService: createCheckoutService(db, paymentProcessor, {
+            idempotencySecret: config.paymentIdempotencySecret,
+        }),
         reportService: createReportService(db, config),
     });
     const limitAuthenticationRequests = createAuthRateLimiter({
@@ -88,6 +90,7 @@ function createApiRouter({ db, config, paymentProcessor }) {
 
     router.get('/health', controllers.health);
     router.post('/register', limitAuthenticationRequests, express.json({ limit: '16kb' }), controllers.register);
+    router.post('/verify-email', limitAuthenticationRequests, express.json({ limit: '16kb' }), controllers.verifyEmail);
     router.post('/login', limitAuthenticationRequests, express.json({ limit: '16kb' }), controllers.login);
 
     router.use(createAuthenticationMiddleware(db));
@@ -96,6 +99,7 @@ function createApiRouter({ db, config, paymentProcessor }) {
     router.use('/admin', requireAdmin);
     router.get('/admin/financial-report', controllers.financialReport);
     router.post('/checkout', controllers.checkout);
+    router.get('/checkout/attempts/:attemptId', controllers.checkoutAttemptStatus);
     router.delete('/users/:id', controllers.rejectUserDeletion);
 
     return router;

@@ -1,11 +1,14 @@
 """Security and regression tests using only an in-memory SQLite database."""
 
 import hashlib
+import sqlite3
 import unittest
 from datetime import datetime, timedelta
 from unittest.mock import Mock, patch
 
 from sqlalchemy import inspect
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session as OrmSession
 
 from app import create_app
 from database import db
@@ -86,10 +89,214 @@ class TaskManagerApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 201, response.get_json())
         return response.get_json()
 
+    @staticmethod
+    def integrity_error(message):
+        return IntegrityError(
+            "simulated insert/update",
+            {},
+            sqlite3.IntegrityError(message),
+        )
+
+    def test_user_email_prechecks_and_update_contract(self):
+        first = self.create_user("first@example.test")
+        second = self.create_user("second@example.test")
+
+        duplicate_create = self.client.post(
+            "/users",
+            json={
+                "name": "Duplicate",
+                "email": "second@example.test",
+                "password": "test-password",
+            },
+        )
+        self.assertEqual(duplicate_create.status_code, 409)
+        self.assertEqual(duplicate_create.get_json(), {"error": "Email já cadastrado"})
+
+        admin = self.create_admin()
+        duplicate_update = self.client.put(
+            f"/users/{first['id']}",
+            json={"email": "second@example.test"},
+            headers=self.headers_for(admin),
+        )
+        self.assertEqual(duplicate_update.status_code, 409)
+        self.assertEqual(duplicate_update.get_json(), {"error": "Email já cadastrado"})
+
+        same_email_update = self.client.put(
+            f"/users/{first['id']}",
+            json={"email": "first@example.test"},
+            headers=self.headers_for(admin),
+        )
+        self.assertEqual(same_email_update.status_code, 200, same_email_update.get_json())
+        self.assertEqual(same_email_update.get_json()["email"], "first@example.test")
+        self.assertNotIn("password", same_email_update.get_json())
+
+        unique_email_update = self.client.put(
+            f"/users/{first['id']}",
+            json={"email": "renamed@example.test"},
+            headers=self.headers_for(admin),
+        )
+        self.assertEqual(unique_email_update.status_code, 200, unique_email_update.get_json())
+        self.assertEqual(unique_email_update.get_json()["email"], "renamed@example.test")
+
+    def test_duplicate_email_commit_races_return_existing_conflict_contract(self):
+        admin = self.create_admin()
+        target = self.create_user("target@example.test")
+        original_commit = OrmSession.commit
+        racing_emails = iter(
+            ("create-race@example.test", "update-race@example.test")
+        )
+
+        def commit_after_competing_insert(session):
+            email = next(racing_emails)
+            new_user = next(
+                (item for item in session.new if isinstance(item, User)),
+                None,
+            )
+            if new_user is not None:
+                primary_user = new_user
+            else:
+                primary_user = next(
+                    item
+                    for item in session.dirty
+                    if isinstance(item, User) and item.email == email
+                )
+
+            # End the request's pre-check transaction, then let an independent
+            # SQLite session win the unique-email insert before the request commits.
+            session.rollback()
+            competing_user = User(name="Competing User", email=email)
+            competing_user.set_password("test-password")
+            with OrmSession(bind=db.engine) as competing_session:
+                competing_session.add(competing_user)
+                original_commit(competing_session)
+
+            if new_user is not None:
+                session.add(primary_user)
+            else:
+                primary_user.email = email
+            return original_commit(session)
+
+        with patch(
+            "sqlalchemy.orm.Session.commit",
+            autospec=True,
+            side_effect=commit_after_competing_insert,
+        ):
+            create_response = self.client.post(
+                "/users",
+                json={
+                    "name": "Racing Create",
+                    "email": "create-race@example.test",
+                    "password": "test-password",
+                },
+            )
+            update_response = self.client.put(
+                f"/users/{target['id']}",
+                json={"email": "update-race@example.test"},
+                headers=self.headers_for(admin),
+            )
+
+        for response in (create_response, update_response):
+            self.assertEqual(response.status_code, 409, response.get_json())
+            self.assertEqual(response.get_json(), {"error": "Email já cadastrado"})
+        self.assertIsNotNone(User.query.filter_by(email="create-race@example.test").first())
+        self.assertIsNotNone(User.query.filter_by(email="update-race@example.test").first())
+        self.assertEqual(
+            User.query.filter_by(id=target["id"]).one().email,
+            "target@example.test",
+        )
+
+    def test_unrelated_integrity_errors_remain_generic_and_roll_back(self):
+        create_error = self.integrity_error("NOT NULL constraint failed: users.name")
+        with patch("sqlalchemy.orm.Session.commit", side_effect=create_error):
+            create_response = self.client.post(
+                "/users",
+                json={
+                    "name": "Generic Failure",
+                    "email": "generic-create@example.test",
+                    "password": "test-password",
+                },
+            )
+        self.assertEqual(create_response.status_code, 500)
+        self.assertEqual(create_response.get_json(), {"error": "Erro ao criar usuário"})
+        self.assertIsNone(User.query.filter_by(email="generic-create@example.test").first())
+
+        target = self.create_user("generic-update@example.test")
+        update_error = self.integrity_error(
+            "UNIQUE constraint failed: auth_tokens.token_digest"
+        )
+        admin = self.create_admin()
+        with patch("sqlalchemy.orm.Session.commit", side_effect=update_error):
+            update_response = self.client.put(
+                f"/users/{target['id']}",
+                json={"name": "Should Roll Back"},
+                headers=self.headers_for(admin),
+            )
+        self.assertEqual(update_response.status_code, 500)
+        self.assertEqual(update_response.get_json(), {"error": "Erro ao atualizar"})
+        self.assertEqual(
+            User.query.filter_by(id=target["id"]).one().name,
+            "Test Person",
+        )
+
     def test_factory_does_not_create_schema_until_explicit_initialization(self):
         self.assertTrue(self.schema_empty_before_initialization)
         self.assertTrue(inspect(db.engine).get_table_names())
         self.assertIn("auth_tokens", inspect(db.engine).get_table_names())
+
+    def test_password_policy_applies_to_creation_and_password_updates(self):
+        short_password = "x" * 11
+        minimum_password = "x" * 12
+        rejected = self.client.post(
+            "/users",
+            json={"name": "Short Password", "email": "short@example.test", "password": short_password},
+        )
+        self.assertEqual(rejected.status_code, 400)
+        self.assertEqual(rejected.get_json(), {"error": "Senha deve ter no mínimo 12 caracteres"})
+
+        created = self.client.post(
+            "/users",
+            json={"name": "Minimum Password", "email": "minimum@example.test", "password": minimum_password},
+        )
+        self.assertEqual(created.status_code, 201, created.get_json())
+        user_id = created.get_json()["id"]
+        self.assertEqual(
+            self.client.post(
+                "/login", json={"email": "minimum@example.test", "password": minimum_password}
+            ).status_code,
+            200,
+        )
+
+        admin = self.create_admin()
+        admin_headers = self.headers_for(admin)
+        rejected_update = self.client.put(
+            f"/users/{user_id}",
+            json={"password": short_password},
+            headers=admin_headers,
+        )
+        self.assertEqual(rejected_update.status_code, 400)
+        account = db.session.get(User, user_id)
+        self.assertTrue(account.check_password(minimum_password))
+
+        replacement_password = "y" * 12
+        accepted_update = self.client.put(
+            f"/users/{user_id}",
+            json={"password": replacement_password},
+            headers=admin_headers,
+        )
+        self.assertEqual(accepted_update.status_code, 200, accepted_update.get_json())
+        self.assertNotIn("password", accepted_update.get_json())
+        self.assertEqual(
+            self.client.post(
+                "/login", json={"email": "minimum@example.test", "password": minimum_password}
+            ).status_code,
+            401,
+        )
+        self.assertEqual(
+            self.client.post(
+                "/login", json={"email": "minimum@example.test", "password": replacement_password}
+            ).status_code,
+            200,
+        )
 
     def test_password_hashing_serialization_and_opaque_token_storage(self):
         user = self.create_user()
@@ -118,11 +325,11 @@ class TaskManagerApiTests(unittest.TestCase):
     def test_health_registration_and_login_are_public_but_other_routes_are_not(self):
         self.assertEqual(self.client.get("/health").get_json()["status"], "healthy")
         registered = self.client.post(
-            "/users", json={"name": "Public", "email": "public@example.test", "password": "pass123"}
+            "/users", json={"name": "Public", "email": "public@example.test", "password": "public-password"}
         )
         self.assertEqual(registered.status_code, 201)
         login = self.client.post(
-            "/login", json={"email": "public@example.test", "password": "pass123"}
+            "/login", json={"email": "public@example.test", "password": "public-password"}
         )
         self.assertEqual(login.status_code, 200)
         self.assertIn("token", login.get_json())

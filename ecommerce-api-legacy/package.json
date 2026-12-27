@@ -5,7 +5,9 @@
   "main": "src/app.js",
   "scripts": {
     "start": "node src/server.js",
-    "test": "node --test src/app.test.js"
+    "test": "node --test src/app.test.js",
+    "migrate:money": "node src/migrate-money.js",
+    "worker:email": "node src/email-outbox-worker-main.js"
   },
   "engines": {
     "node": ">=18"

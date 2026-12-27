@@ -2,21 +2,41 @@
 
 import hashlib
 import secrets
+import sqlite3
 import time
 
 from database import get_db
 from werkzeug.security import check_password_hash, generate_password_hash
 
 
-_PRODUCT_COLUMNS = "id, nome, descricao, preco, estoque, categoria, ativo, criado_em"
+_PRODUCT_COLUMNS = (
+    "id, nome, descricao, preco_centavos, estoque, categoria, ativo, criado_em"
+)
+
+
+class DuplicateEmailError(ValueError):
+    """Raised when an email already belongs to another user."""
+
+
+def _major_units(cents):
+    return cents / 100
 
 
 def _product_dict(row):
     if row is None:
         return None
-    return {key: row[key] for key in (
-        "id", "nome", "descricao", "preco", "estoque", "categoria", "ativo", "criado_em"
+    product = {key: row[key] for key in (
+        "id", "nome", "descricao", "estoque", "categoria", "ativo", "criado_em"
     )}
+    product["preco"] = _major_units(row["preco_centavos"])
+    return product
+
+
+def _product_order_dict(row):
+    product = _product_dict(row)
+    if product is not None:
+        product["preco_centavos"] = row["preco_centavos"]
+    return product
 
 
 def _user_public_dict(row):
@@ -39,21 +59,30 @@ def get_produto_por_id(product_id):
     return _product_dict(row)
 
 
-def criar_produto(nome, descricao, preco, estoque, categoria):
+def get_produto_para_pedido(product_id):
+    row = get_db().execute(
+        f"SELECT {_PRODUCT_COLUMNS} FROM produtos WHERE id = ?", (product_id,)
+    ).fetchone()
+    return _product_order_dict(row)
+
+
+def criar_produto(nome, descricao, preco_centavos, estoque, categoria):
+    preco = _major_units(preco_centavos)
     cursor = get_db().execute(
-        "INSERT INTO produtos (nome, descricao, preco, estoque, categoria) "
-        "VALUES (?, ?, ?, ?, ?)",
-        (nome, descricao, preco, estoque, categoria),
+        "INSERT INTO produtos (nome, descricao, preco, preco_centavos, estoque, categoria) "
+        "VALUES (?, ?, ?, ?, ?, ?)",
+        (nome, descricao, preco, preco_centavos, estoque, categoria),
     )
     get_db().commit()
     return cursor.lastrowid
 
 
-def atualizar_produto(product_id, nome, descricao, preco, estoque, categoria):
+def atualizar_produto(product_id, nome, descricao, preco_centavos, estoque, categoria):
     cursor = get_db().execute(
-        "UPDATE produtos SET nome = ?, descricao = ?, preco = ?, estoque = ?, categoria = ? "
-        "WHERE id = ?",
-        (nome, descricao, preco, estoque, categoria, product_id),
+        "UPDATE produtos SET nome = ?, descricao = ?, preco = ?, preco_centavos = ?, "
+        "estoque = ?, categoria = ? WHERE id = ?",
+        (nome, descricao, _major_units(preco_centavos), preco_centavos,
+         estoque, categoria, product_id),
     )
     get_db().commit()
     return cursor.rowcount > 0
@@ -108,10 +137,16 @@ def login_usuario(email, senha):
 
 
 def criar_usuario(nome, email, senha):
-    cursor = get_db().execute(
-        "INSERT INTO usuarios (nome, email, senha, tipo) VALUES (?, ?, ?, 'cliente')",
-        (nome, email, generate_password_hash(senha)),
-    )
+    try:
+        cursor = get_db().execute(
+            "INSERT INTO usuarios (nome, email, senha, tipo) "
+            "VALUES (?, ?, ?, 'cliente')",
+            (nome, email, generate_password_hash(senha)),
+        )
+    except sqlite3.IntegrityError as error:
+        if "UNIQUE constraint failed: usuarios.email" in str(error):
+            raise DuplicateEmailError("Email já cadastrado") from error
+        raise
     get_db().commit()
     return cursor.lastrowid
 
@@ -159,19 +194,24 @@ def revogar_access_token(token_digest):
     return cursor.rowcount == 1
 
 
-def inserir_pedido(usuario_id, total):
+def inserir_pedido(usuario_id, total_centavos):
+    total = _major_units(total_centavos)
     cursor = get_db().execute(
-        "INSERT INTO pedidos (usuario_id, status, total) VALUES (?, 'pendente', ?)",
-        (usuario_id, total),
+        "INSERT INTO pedidos (usuario_id, status, total, total_centavos) "
+        "VALUES (?, 'pendente', ?, ?)",
+        (usuario_id, total, total_centavos),
     )
     return cursor.lastrowid
 
 
-def inserir_item_pedido(pedido_id, produto_id, quantidade, preco_unitario):
+def inserir_item_pedido(pedido_id, produto_id, quantidade, preco_unitario_centavos):
+    preco_unitario = _major_units(preco_unitario_centavos)
     get_db().execute(
-        "INSERT INTO itens_pedido (pedido_id, produto_id, quantidade, preco_unitario) "
-        "VALUES (?, ?, ?, ?)",
-        (pedido_id, produto_id, quantidade, preco_unitario),
+        "INSERT INTO itens_pedido "
+        "(pedido_id, produto_id, quantidade, preco_unitario, preco_unitario_centavos) "
+        "VALUES (?, ?, ?, ?, ?)",
+        (pedido_id, produto_id, quantidade, preco_unitario,
+         preco_unitario_centavos),
     )
 
 
@@ -183,23 +223,27 @@ def decrementar_estoque(produto_id, quantidade):
     return cursor.rowcount == 1
 
 
-def _listar_pedidos(where_clause="", params=(), limit=100):
-    # Apply the cap to parent orders before joining their lines; limiting the
-    # joined rows could silently truncate an order with more than `limit` items.
-    order_query = "SELECT p.id, p.usuario_id, p.status, p.total, p.criado_em FROM pedidos AS p"
+def _listar_pedidos(where_clause="", params=(), limit=100, offset=0):
+    # Apply LIMIT/OFFSET to parent orders before joining so every selected
+    # order retains all of its line items.
+    order_query = (
+        "SELECT p.id, p.usuario_id, p.status, p.total_centavos, p.criado_em "
+        "FROM pedidos AS p"
+    )
     if where_clause:
         order_query += " WHERE " + where_clause
-    order_query += " ORDER BY p.id DESC LIMIT ?"
+    order_query += " ORDER BY p.id DESC LIMIT ? OFFSET ?"
 
     sql = (
-        "SELECT p.id AS pedido_id, p.usuario_id, p.status, p.total, p.criado_em, "
-        "ip.produto_id, ip.quantidade, ip.preco_unitario, pr.nome AS produto_nome "
+        "SELECT p.id AS pedido_id, p.usuario_id, p.status, p.total_centavos, "
+        "p.criado_em, ip.produto_id, ip.quantidade, "
+        "ip.preco_unitario_centavos, pr.nome AS produto_nome "
         f"FROM ({order_query}) AS p "
         "LEFT JOIN itens_pedido AS ip ON ip.pedido_id = p.id "
         "LEFT JOIN produtos AS pr ON pr.id = ip.produto_id "
         "ORDER BY p.id DESC, ip.id"
     )
-    rows = get_db().execute(sql, (*params, limit)).fetchall()
+    rows = get_db().execute(sql, (*params, limit, offset)).fetchall()
 
     pedidos = {}
     for row in rows:
@@ -209,7 +253,7 @@ def _listar_pedidos(where_clause="", params=(), limit=100):
                 "id": pedido_id,
                 "usuario_id": row["usuario_id"],
                 "status": row["status"],
-                "total": row["total"],
+                "total": _major_units(row["total_centavos"]),
                 "criado_em": row["criado_em"],
                 "itens": [],
             }
@@ -218,23 +262,52 @@ def _listar_pedidos(where_clause="", params=(), limit=100):
                 "produto_id": row["produto_id"],
                 "produto_nome": row["produto_nome"] or "Desconhecido",
                 "quantidade": row["quantidade"],
-                "preco_unitario": row["preco_unitario"],
+                "preco_unitario": _major_units(row["preco_unitario_centavos"]),
             })
     return list(pedidos.values())
 
 
-def get_pedidos_usuario(usuario_id, limit=100):
-    return _listar_pedidos("p.usuario_id = ?", (usuario_id,), limit)
+def _count_pedidos(where_clause="", params=()):
+    sql = "SELECT COUNT(*) FROM pedidos AS p"
+    if where_clause:
+        sql += " WHERE " + where_clause
+    return get_db().execute(sql, params).fetchone()[0]
 
 
-def get_todos_pedidos(limit=100):
-    return _listar_pedidos(limit=limit)
+def get_pedidos_usuario(usuario_id, limit=100, offset=0):
+    return _listar_pedidos("p.usuario_id = ?", (usuario_id,), limit, offset)
+
+
+def get_todos_pedidos(limit=100, offset=0):
+    return _listar_pedidos(limit=limit, offset=offset)
+
+
+def count_pedidos_usuario(usuario_id):
+    return _count_pedidos("p.usuario_id = ?", (usuario_id,))
+
+
+def count_todos_pedidos():
+    return _count_pedidos()
+
+
+def _round_half_even_ratio(numerator, denominator):
+    quotient, remainder = divmod(numerator, denominator)
+    doubled_remainder = remainder * 2
+    if doubled_remainder > denominator or (
+        doubled_remainder == denominator and quotient % 2
+    ):
+        quotient += 1
+    return quotient
 
 
 def relatorio_vendas():
     db = get_db()
     total_pedidos = db.execute("SELECT COUNT(*) FROM pedidos").fetchone()[0]
-    faturamento = db.execute("SELECT COALESCE(SUM(total), 0) FROM pedidos").fetchone()[0]
+    # Python integers avoid SQLite SUM overflow when individually valid orders
+    # accumulate beyond SQLite's signed 64-bit integer range.
+    faturamento_centavos = sum(
+        row[0] for row in db.execute("SELECT total_centavos FROM pedidos")
+    )
     pendentes = db.execute(
         "SELECT COUNT(*) FROM pedidos WHERE status = ?", ("pendente",)
     ).fetchone()[0]
@@ -245,23 +318,25 @@ def relatorio_vendas():
         "SELECT COUNT(*) FROM pedidos WHERE status = ?", ("cancelado",)
     ).fetchone()[0]
 
-    desconto = 0
-    if faturamento > 10000:
-        desconto = faturamento * 0.1
-    elif faturamento > 5000:
-        desconto = faturamento * 0.05
-    elif faturamento > 1000:
-        desconto = faturamento * 0.02
+    desconto_centavos = 0
+    if faturamento_centavos > 1_000_000:
+        desconto_centavos = _round_half_even_ratio(faturamento_centavos * 10, 100)
+    elif faturamento_centavos > 500_000:
+        desconto_centavos = _round_half_even_ratio(faturamento_centavos * 5, 100)
+    elif faturamento_centavos > 100_000:
+        desconto_centavos = _round_half_even_ratio(faturamento_centavos * 2, 100)
 
     return {
         "total_pedidos": total_pedidos,
-        "faturamento_bruto": round(faturamento, 2),
-        "desconto_aplicavel": round(desconto, 2),
-        "faturamento_liquido": round(faturamento - desconto, 2),
+        "faturamento_bruto": _major_units(faturamento_centavos),
+        "desconto_aplicavel": _major_units(desconto_centavos),
+        "faturamento_liquido": _major_units(faturamento_centavos - desconto_centavos),
         "pedidos_pendentes": pendentes,
         "pedidos_aprovados": aprovados,
         "pedidos_cancelados": cancelados,
-        "ticket_medio": round(faturamento / total_pedidos, 2) if total_pedidos else 0,
+        "ticket_medio": _major_units(_round_half_even_ratio(
+            faturamento_centavos, total_pedidos
+        )) if total_pedidos else 0,
     }
 
 
@@ -273,7 +348,9 @@ def atualizar_status_pedido(pedido_id, novo_status):
     return cursor.rowcount > 0
 
 
-def buscar_produtos(termo, categoria=None, preco_min=None, preco_max=None, limit=100):
+def buscar_produtos(
+    termo, categoria=None, preco_min_centavos=None, preco_max_centavos=None, limit=100
+):
     clauses = []
     params = []
     if termo:
@@ -283,12 +360,12 @@ def buscar_produtos(termo, categoria=None, preco_min=None, preco_max=None, limit
     if categoria:
         clauses.append("categoria = ?")
         params.append(categoria)
-    if preco_min is not None:
-        clauses.append("preco >= ?")
-        params.append(preco_min)
-    if preco_max is not None:
-        clauses.append("preco <= ?")
-        params.append(preco_max)
+    if preco_min_centavos is not None:
+        clauses.append("preco_centavos >= ?")
+        params.append(preco_min_centavos)
+    if preco_max_centavos is not None:
+        clauses.append("preco_centavos <= ?")
+        params.append(preco_max_centavos)
 
     sql = f"SELECT {_PRODUCT_COLUMNS} FROM produtos"
     if clauses:
