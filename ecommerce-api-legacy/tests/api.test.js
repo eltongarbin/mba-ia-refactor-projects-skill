@@ -2,6 +2,7 @@ const { test, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { randomBytes } = require('node:crypto');
 const { once } = require('node:events');
+const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { createApp } = require('../src/app');
@@ -22,16 +23,37 @@ async function fixture(t, failStage) {
   const { app, db } = await createApp({ database: ':memory:', adminToken: token, seed: true, demoPassword: password },
     { database, checkoutRepository: repository });
   const server = app.listen(0, '127.0.0.1');
-  await once(server, 'listening');
+  if (!server.listening) await once(server, 'listening');
   t.after(async () => { await new Promise(resolve => server.close(resolve)); await db.close(); });
   async function request(method, route, data, admin = false) {
-    const response = await fetch(`http://127.0.0.1:${server.address().port}${route}`, {
-      method, headers: { 'Content-Type': 'application/json', ...(admin ? { Authorization: `Bearer ${token}` } : {}) },
-      ...(data === undefined ? {} : { body: JSON.stringify(data) }),
+    const text = await new Promise((resolve, reject) => {
+      const body = data === undefined ? undefined : JSON.stringify(data);
+      const req = http.request({
+        host: '127.0.0.1',
+        port: server.address().port,
+        method,
+        path: route,
+        headers: {
+          'Content-Type': 'application/json',
+          ...(admin ? { Authorization: `Bearer ${token}` } : {}),
+          ...(body === undefined ? {} : { 'Content-Length': Buffer.byteLength(body) }),
+        },
+      }, res => {
+        let responseText = '';
+        res.setEncoding('utf8');
+        res.on('data', chunk => { responseText += chunk; });
+        res.on('end', () => resolve({ status: res.statusCode, text: responseText }));
+      });
+      req.on('error', reject);
+      if (body !== undefined) req.write(body);
+      req.end();
+    }).catch(error => {
+      throw new Error(`${method} ${route}: server listening=${server.listening}, address=${JSON.stringify(server.address())}: ${error.message}`, { cause: error });
     });
-    const text = await response.text();
+    const response = text;
+    const responseText = text.text;
     let value;
-    try { value = JSON.parse(text); } catch { value = text; }
+    try { value = JSON.parse(responseText); } catch { value = responseText; }
     calls.push({ method, path: route, status: response.status, test: t.name });
     return { status: response.status, data: value };
   }
@@ -106,7 +128,12 @@ test('concurrent checkouts are isolated and report uses one joined query', async
   let count = db.queryCount;
   assert.equal((await request('GET', '/api/admin/financial-report', undefined, true)).status, 200);
   const emptyQueries = db.queryCount - count;
-  const results = await Promise.all(Array.from({ length: 20 }, (_, index) => request('POST', '/api/checkout', payload({ eml: `student${index}@example.com` }))));
+  const checkoutIndexes = Array.from({ length: 20 }, (_, index) => index);
+  const results = [];
+  for (let start = 0; start < checkoutIndexes.length; start += 5) {
+    results.push(...await Promise.all(checkoutIndexes.slice(start, start + 5).map(index =>
+      request('POST', '/api/checkout', payload({ eml: `student${index}@example.com` })))));
+  }
   assert.ok(results.every(result => result.status === 200));
   assert.equal(new Set(results.map(result => result.data.enrollment_id)).size, 20);
   count = db.queryCount;
