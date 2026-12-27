@@ -1,0 +1,272 @@
+[
+  {
+    "method": "POST",
+    "path": "/api/checkout",
+    "status": 200,
+    "test": "all three original routes: checkout, report and deletion preserve useful contracts"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/financial-report",
+    "status": 200,
+    "test": "all three original routes: checkout, report and deletion preserve useful contracts"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/users/2",
+    "status": 409,
+    "test": "all three original routes: checkout, report and deletion preserve useful contracts"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/users/1",
+    "status": 200,
+    "test": "all three original routes: checkout, report and deletion preserve useful contracts"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/users/1",
+    "status": 404,
+    "test": "all three original routes: checkout, report and deletion preserve useful contracts"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/financial-report",
+    "status": 401,
+    "test": "admin permissions and existing-user identity are verified"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/users/1",
+    "status": 401,
+    "test": "admin permissions and existing-user identity are verified"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checkout",
+    "status": 401,
+    "test": "admin permissions and existing-user identity are verified"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checkout",
+    "status": 200,
+    "test": "admin permissions and existing-user identity are verified"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checkout",
+    "status": 400,
+    "test": "invalid payloads, SQL metacharacters and declined payments are controlled"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checkout",
+    "status": 400,
+    "test": "invalid payloads, SQL metacharacters and declined payments are controlled"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checkout",
+    "status": 400,
+    "test": "invalid payloads, SQL metacharacters and declined payments are controlled"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checkout",
+    "status": 400,
+    "test": "invalid payloads, SQL metacharacters and declined payments are controlled"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checkout",
+    "status": 400,
+    "test": "invalid payloads, SQL metacharacters and declined payments are controlled"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checkout",
+    "status": 400,
+    "test": "invalid payloads, SQL metacharacters and declined payments are controlled"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checkout",
+    "status": 400,
+    "test": "invalid payloads, SQL metacharacters and declined payments are controlled"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checkout",
+    "status": 404,
+    "test": "invalid payloads, SQL metacharacters and declined payments are controlled"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/users/bad",
+    "status": 400,
+    "test": "invalid payloads, SQL metacharacters and declined payments are controlled"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checkout",
+    "status": 200,
+    "test": "invalid payloads, SQL metacharacters and declined payments are controlled"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checkout",
+    "status": 500,
+    "test": "failure after createUser rolls back every checkout write"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checkout",
+    "status": 500,
+    "test": "failure after enroll rolls back every checkout write"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checkout",
+    "status": 500,
+    "test": "failure after pay rolls back every checkout write"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checkout",
+    "status": 500,
+    "test": "failure after audit rolls back every checkout write"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/financial-report",
+    "status": 200,
+    "test": "concurrent checkouts are isolated and report uses one joined query"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checkout",
+    "status": 200,
+    "test": "concurrent checkouts are isolated and report uses one joined query"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checkout",
+    "status": 200,
+    "test": "concurrent checkouts are isolated and report uses one joined query"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checkout",
+    "status": 200,
+    "test": "concurrent checkouts are isolated and report uses one joined query"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checkout",
+    "status": 200,
+    "test": "concurrent checkouts are isolated and report uses one joined query"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checkout",
+    "status": 200,
+    "test": "concurrent checkouts are isolated and report uses one joined query"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checkout",
+    "status": 200,
+    "test": "concurrent checkouts are isolated and report uses one joined query"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checkout",
+    "status": 200,
+    "test": "concurrent checkouts are isolated and report uses one joined query"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checkout",
+    "status": 200,
+    "test": "concurrent checkouts are isolated and report uses one joined query"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checkout",
+    "status": 200,
+    "test": "concurrent checkouts are isolated and report uses one joined query"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checkout",
+    "status": 200,
+    "test": "concurrent checkouts are isolated and report uses one joined query"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checkout",
+    "status": 200,
+    "test": "concurrent checkouts are isolated and report uses one joined query"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checkout",
+    "status": 200,
+    "test": "concurrent checkouts are isolated and report uses one joined query"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checkout",
+    "status": 200,
+    "test": "concurrent checkouts are isolated and report uses one joined query"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checkout",
+    "status": 200,
+    "test": "concurrent checkouts are isolated and report uses one joined query"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checkout",
+    "status": 200,
+    "test": "concurrent checkouts are isolated and report uses one joined query"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checkout",
+    "status": 200,
+    "test": "concurrent checkouts are isolated and report uses one joined query"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checkout",
+    "status": 200,
+    "test": "concurrent checkouts are isolated and report uses one joined query"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checkout",
+    "status": 200,
+    "test": "concurrent checkouts are isolated and report uses one joined query"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checkout",
+    "status": 200,
+    "test": "concurrent checkouts are isolated and report uses one joined query"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checkout",
+    "status": 200,
+    "test": "concurrent checkouts are isolated and report uses one joined query"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/financial-report",
+    "status": 200,
+    "test": "concurrent checkouts are isolated and report uses one joined query"
+  }
+]

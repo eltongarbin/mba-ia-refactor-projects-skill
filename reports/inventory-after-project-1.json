@@ -1,0 +1,717 @@
+{
+  "project": "code-smells-project",
+  "source_files": 22,
+  "physical_lines": 980,
+  "languages": {
+    "Python": 22
+  },
+  "framework_evidence": [
+    {
+      "framework": "flask",
+      "file": "app.py",
+      "line": 3
+    },
+    {
+      "framework": "flask",
+      "file": "store/auth.py",
+      "line": 2
+    },
+    {
+      "framework": "flask",
+      "file": "store/controllers.py",
+      "line": 1
+    },
+    {
+      "framework": "flask",
+      "file": "store/database.py",
+      "line": 4
+    },
+    {
+      "framework": "flask",
+      "file": "store/routes.py",
+      "line": 1
+    }
+  ],
+  "declared_dependencies": {
+    "flask": "==3.1.1",
+    "flask-cors": "==5.0.1"
+  },
+  "locked_dependencies": {},
+  "installed_versions": "NOT_EXECUTED",
+  "tables": [
+    "itens_pedido",
+    "pedidos",
+    "produtos",
+    "usuarios"
+  ],
+  "files": [
+    {
+      "path": "app.py",
+      "language": "Python",
+      "lines": 28
+    },
+    {
+      "path": "store/__init__.py",
+      "language": "Python",
+      "lines": 0
+    },
+    {
+      "path": "store/auth.py",
+      "language": "Python",
+      "lines": 42
+    },
+    {
+      "path": "store/config.py",
+      "language": "Python",
+      "lines": 9
+    },
+    {
+      "path": "store/controllers.py",
+      "language": "Python",
+      "lines": 68
+    },
+    {
+      "path": "store/database.py",
+      "language": "Python",
+      "lines": 59
+    },
+    {
+      "path": "store/errors.py",
+      "language": "Python",
+      "lines": 21
+    },
+    {
+      "path": "store/migration.py",
+      "language": "Python",
+      "lines": 69
+    },
+    {
+      "path": "store/models/__init__.py",
+      "language": "Python",
+      "lines": 0
+    },
+    {
+      "path": "store/models/operations.py",
+      "language": "Python",
+      "lines": 14
+    },
+    {
+      "path": "store/models/orders.py",
+      "language": "Python",
+      "lines": 84
+    },
+    {
+      "path": "store/models/products.py",
+      "language": "Python",
+      "lines": 32
+    },
+    {
+      "path": "store/models/users.py",
+      "language": "Python",
+      "lines": 33
+    },
+    {
+      "path": "store/routes.py",
+      "language": "Python",
+      "lines": 24
+    },
+    {
+      "path": "store/services/__init__.py",
+      "language": "Python",
+      "lines": 0
+    },
+    {
+      "path": "store/services/orders.py",
+      "language": "Python",
+      "lines": 64
+    },
+    {
+      "path": "store/services/products.py",
+      "language": "Python",
+      "lines": 42
+    },
+    {
+      "path": "store/services/users.py",
+      "language": "Python",
+      "lines": 38
+    },
+    {
+      "path": "store/validation.py",
+      "language": "Python",
+      "lines": 45
+    },
+    {
+      "path": "tests/__init__.py",
+      "language": "Python",
+      "lines": 0
+    },
+    {
+      "path": "tests/http_support.py",
+      "language": "Python",
+      "lines": 53
+    },
+    {
+      "path": "tests/test_api.py",
+      "language": "Python",
+      "lines": 255
+    }
+  ],
+  "route_candidates": [
+    {
+      "file": "store/routes.py",
+      "line": 6,
+      "path": "/",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "store/routes.py",
+      "line": 7,
+      "path": "/health",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "store/routes.py",
+      "line": 8,
+      "path": "/produtos",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "store/routes.py",
+      "line": 9,
+      "path": "/produtos/busca",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "store/routes.py",
+      "line": 10,
+      "path": "/produtos/<int:id>",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "store/routes.py",
+      "line": 11,
+      "path": "/produtos",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "store/routes.py",
+      "line": 12,
+      "path": "/produtos/<int:id>",
+      "methods": [
+        "PUT"
+      ]
+    },
+    {
+      "file": "store/routes.py",
+      "line": 13,
+      "path": "/produtos/<int:id>",
+      "methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "file": "store/routes.py",
+      "line": 14,
+      "path": "/usuarios",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "store/routes.py",
+      "line": 15,
+      "path": "/usuarios/<int:id>",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "store/routes.py",
+      "line": 16,
+      "path": "/usuarios",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "store/routes.py",
+      "line": 17,
+      "path": "/login",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "store/routes.py",
+      "line": 18,
+      "path": "/pedidos",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "store/routes.py",
+      "line": 19,
+      "path": "/pedidos",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "store/routes.py",
+      "line": 20,
+      "path": "/pedidos/usuario/<int:usuario_id>",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "store/routes.py",
+      "line": 21,
+      "path": "/pedidos/<int:pedido_id>/status",
+      "methods": [
+        "PUT"
+      ]
+    },
+    {
+      "file": "store/routes.py",
+      "line": 22,
+      "path": "/relatorios/vendas",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "store/routes.py",
+      "line": 23,
+      "path": "/admin/reset-db",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "store/routes.py",
+      "line": 24,
+      "path": "/admin/query",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 39,
+      "path": "/produtos",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 49,
+      "path": "/usuarios",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 53,
+      "path": "/login",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 56,
+      "path": "/pedidos",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 125,
+      "path": "/pedidos",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 142,
+      "path": "/pedidos",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 199,
+      "path": "/usuarios",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 219,
+      "path": "/pedidos",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 200,
+      "path": "/login",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 64,
+      "path": "/admin/query",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 65,
+      "path": "/admin/reset-db",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 69,
+      "path": "/admin/reset-db",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 70,
+      "path": "/admin/reset-db",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 77,
+      "path": "/admin/reset-db",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 79,
+      "path": "/admin/reset-db",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 84,
+      "path": "/login",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 85,
+      "path": "/login",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 87,
+      "path": "/health",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 89,
+      "path": "/usuarios",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 90,
+      "path": "/login",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 91,
+      "path": "/login",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 101,
+      "path": "/login",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 102,
+      "path": "/login",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 115,
+      "path": "/produtos/busca?preco_min=bad",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 116,
+      "path": "/produtos/busca?preco_min=0",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 117,
+      "path": "/produtos/9999",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 118,
+      "path": "/produtos",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 123,
+      "path": "/pedidos",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 133,
+      "path": "/pedidos",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 135,
+      "path": "/pedidos",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 197,
+      "path": "/usuarios",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 198,
+      "path": "/produtos",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 203,
+      "path": "/usuarios/1",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 204,
+      "path": "/produtos",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 205,
+      "path": "/relatorios/vendas",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 206,
+      "path": "/pedidos/usuario/1",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 207,
+      "path": "/pedidos",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 208,
+      "path": "/pedidos/1/status",
+      "methods": [
+        "PUT"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 214,
+      "path": "/login",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 240,
+      "path": "/relatorios/vendas",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 66,
+      "path": "/health",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 83,
+      "path": "/produtos/busca?q=%27%20OR%201=1--",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 86,
+      "path": "/usuarios",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 145,
+      "path": "/pedidos",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 153,
+      "path": "/pedidos",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 162,
+      "path": "/pedidos",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 61,
+      "path": "/relatorios/vendas",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 234,
+      "path": "/pedidos",
+      "methods": [
+        "GET"
+      ]
+    }
+  ],
+  "syntax_errors": [],
+  "limits": [
+    "Heuristic inventory; manual semantic analysis required",
+    "Routes may miss prefixes, dynamic registration and other frameworks",
+    "No application code imported or executed"
+  ],
+  "excluded_directories": [
+    ".agents",
+    ".claude",
+    ".git",
+    ".venv",
+    "__pycache__",
+    "build",
+    "coverage",
+    "dist",
+    "instance",
+    "node_modules",
+    "vendor",
+    "venv"
+  ]
+}

@@ -1,0 +1,22 @@
+$ .venv/bin/python -W error::DeprecationWarning -m unittest discover -s tests -v
+METRIC store: 10 orders -> 2 SELECTs (legacy grows by order/item)
+test_admin_cli_normalizes_email (test_api.StoreTests.test_admin_cli_normalizes_email) ... ok
+test_all_19_original_method_path_contracts (test_api.StoreTests.test_all_19_original_method_path_contracts) ... ok
+test_authentication_permissions_tamper_and_expiry (test_api.StoreTests.test_authentication_permissions_tamper_and_expiry) ... ok
+test_concurrent_orders_do_not_oversell (test_api.StoreTests.test_concurrent_orders_do_not_oversell) ... ok
+test_customer_cannot_act_as_another_customer_or_admin (test_api.StoreTests.test_customer_cannot_act_as_another_customer_or_admin) ... ok
+test_failure_after_stock_update_rolls_back_every_write (test_api.StoreTests.test_failure_after_stock_update_rolls_back_every_write) ... ok
+test_offline_migration_preserves_ids_hashes_passwords_and_rejects_orphans (test_api.StoreTests.test_offline_migration_preserves_ids_hashes_passwords_and_rejects_orphans) ... ok
+test_order_listing_has_a_consistent_snapshot_during_concurrent_insert (test_api.StoreTests.test_order_listing_has_a_consistent_snapshot_during_concurrent_insert) ... ok
+test_plaintext_legacy_credentials_are_upgraded_only_after_valid_login (test_api.StoreTests.test_plaintext_legacy_credentials_are_upgraded_only_after_valid_login) ... ok
+test_query_count_is_constant_and_data_survives_app_restart (test_api.StoreTests.test_query_count_is_constant_and_data_survives_app_restart) ... ok
+test_request_connections_are_closed_and_configuration_is_required (test_api.StoreTests.test_request_connections_are_closed_and_configuration_is_required) ... ok
+test_sales_discount_keeps_legacy_strict_thresholds (test_api.StoreTests.test_sales_discount_keeps_legacy_strict_thresholds) ... ok
+test_sql_injection_and_passwords_do_not_leak (test_api.StoreTests.test_sql_injection_and_passwords_do_not_leak) ... ok
+test_stock_duplicates_cancellation_and_missing_user (test_api.StoreTests.test_stock_duplicates_cancellation_and_missing_user) ... ok
+test_validation_is_shared_by_create_update_and_filters (test_api.StoreTests.test_validation_is_shared_by_create_update_and_filters) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 4.388s
+
+OK

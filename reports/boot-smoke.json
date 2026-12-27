@@ -1,0 +1,26 @@
+[
+  {
+    "project": "code-smells-project",
+    "command": "/workspace/scratch/a50c8da83be8/repo/code-smells-project/.venv/bin/python app.py",
+    "boot": "PASS",
+    "probe": "/health",
+    "shutdown": "PASS",
+    "http_status": 200
+  },
+  {
+    "project": "ecommerce-api-legacy",
+    "command": "node src/app.js",
+    "boot": "PASS",
+    "probe": "/api/admin/financial-report",
+    "shutdown": "PASS",
+    "http_status": 200
+  },
+  {
+    "project": "task-manager-api",
+    "command": "/workspace/scratch/a50c8da83be8/repo/task-manager-api/.venv/bin/python app.py",
+    "boot": "PASS",
+    "probe": "/health",
+    "shutdown": "PASS",
+    "http_status": 200
+  }
+]

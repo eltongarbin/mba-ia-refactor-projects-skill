@@ -1,0 +1,320 @@
+{
+  "project": "task-manager-api",
+  "source_files": 15,
+  "physical_lines": 1158,
+  "languages": {
+    "Python": 15
+  },
+  "framework_evidence": [
+    {
+      "framework": "flask",
+      "file": "app.py",
+      "line": 1
+    },
+    {
+      "framework": "flask",
+      "file": "routes/report_routes.py",
+      "line": 1
+    },
+    {
+      "framework": "flask",
+      "file": "routes/task_routes.py",
+      "line": 1
+    },
+    {
+      "framework": "flask",
+      "file": "routes/user_routes.py",
+      "line": 1
+    }
+  ],
+  "declared_dependencies": {
+    "flask": "==3.0.0",
+    "flask-sqlalchemy": "==3.1.1",
+    "flask-cors": "==4.0.0",
+    "marshmallow": "==3.20.1",
+    "requests": "==2.31.0",
+    "python-dotenv": "==1.0.0"
+  },
+  "locked_dependencies": {},
+  "installed_versions": "NOT_EXECUTED",
+  "tables": [
+    "categories",
+    "tasks",
+    "users"
+  ],
+  "files": [
+    {
+      "path": "app.py",
+      "language": "Python",
+      "lines": 34
+    },
+    {
+      "path": "database.py",
+      "language": "Python",
+      "lines": 3
+    },
+    {
+      "path": "models/__init__.py",
+      "language": "Python",
+      "lines": 3
+    },
+    {
+      "path": "models/category.py",
+      "language": "Python",
+      "lines": 21
+    },
+    {
+      "path": "models/task.py",
+      "language": "Python",
+      "lines": 60
+    },
+    {
+      "path": "models/user.py",
+      "language": "Python",
+      "lines": 38
+    },
+    {
+      "path": "routes/__init__.py",
+      "language": "Python",
+      "lines": 1
+    },
+    {
+      "path": "routes/report_routes.py",
+      "language": "Python",
+      "lines": 223
+    },
+    {
+      "path": "routes/task_routes.py",
+      "language": "Python",
+      "lines": 299
+    },
+    {
+      "path": "routes/user_routes.py",
+      "language": "Python",
+      "lines": 211
+    },
+    {
+      "path": "seed.py",
+      "language": "Python",
+      "lines": 99
+    },
+    {
+      "path": "services/__init__.py",
+      "language": "Python",
+      "lines": 1
+    },
+    {
+      "path": "services/notification_service.py",
+      "language": "Python",
+      "lines": 48
+    },
+    {
+      "path": "utils/__init__.py",
+      "language": "Python",
+      "lines": 1
+    },
+    {
+      "path": "utils/helpers.py",
+      "language": "Python",
+      "lines": 116
+    }
+  ],
+  "route_candidates": [
+    {
+      "file": "app.py",
+      "line": 22,
+      "path": "/health",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "app.py",
+      "line": 26,
+      "path": "/",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "routes/report_routes.py",
+      "line": 12,
+      "path": "/reports/summary",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "routes/report_routes.py",
+      "line": 103,
+      "path": "/reports/user/<int:user_id>",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "routes/report_routes.py",
+      "line": 157,
+      "path": "/categories",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "routes/report_routes.py",
+      "line": 167,
+      "path": "/categories",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "routes/report_routes.py",
+      "line": 190,
+      "path": "/categories/<int:cat_id>",
+      "methods": [
+        "PUT"
+      ]
+    },
+    {
+      "file": "routes/report_routes.py",
+      "line": 211,
+      "path": "/categories/<int:cat_id>",
+      "methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "file": "routes/task_routes.py",
+      "line": 11,
+      "path": "/tasks",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "routes/task_routes.py",
+      "line": 65,
+      "path": "/tasks/<int:task_id>",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "routes/task_routes.py",
+      "line": 85,
+      "path": "/tasks",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "routes/task_routes.py",
+      "line": 156,
+      "path": "/tasks/<int:task_id>",
+      "methods": [
+        "PUT"
+      ]
+    },
+    {
+      "file": "routes/task_routes.py",
+      "line": 225,
+      "path": "/tasks/<int:task_id>",
+      "methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "file": "routes/task_routes.py",
+      "line": 240,
+      "path": "/tasks/search",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "routes/task_routes.py",
+      "line": 273,
+      "path": "/tasks/stats",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "routes/user_routes.py",
+      "line": 10,
+      "path": "/users",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "routes/user_routes.py",
+      "line": 27,
+      "path": "/users/<int:user_id>",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "routes/user_routes.py",
+      "line": 42,
+      "path": "/users",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "routes/user_routes.py",
+      "line": 92,
+      "path": "/users/<int:user_id>",
+      "methods": [
+        "PUT"
+      ]
+    },
+    {
+      "file": "routes/user_routes.py",
+      "line": 134,
+      "path": "/users/<int:user_id>",
+      "methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "file": "routes/user_routes.py",
+      "line": 153,
+      "path": "/users/<int:user_id>/tasks",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "routes/user_routes.py",
+      "line": 185,
+      "path": "/login",
+      "methods": [
+        "POST"
+      ]
+    }
+  ],
+  "syntax_errors": [],
+  "limits": [
+    "Heuristic inventory; manual semantic analysis required",
+    "Routes may miss prefixes, dynamic registration and other frameworks",
+    "No application code imported or executed"
+  ],
+  "excluded_directories": [
+    ".agents",
+    ".claude",
+    ".git",
+    ".venv",
+    "__pycache__",
+    "build",
+    "coverage",
+    "dist",
+    "instance",
+    "node_modules",
+    "vendor",
+    "venv"
+  ]
+}

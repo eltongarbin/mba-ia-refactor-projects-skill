@@ -1,0 +1,531 @@
+{
+  "baseline": "6d1ce6248c3e956801010a89d8bdaab48029bf30",
+  "method": "real HTTP, isolated legacy copies; values redacted",
+  "projects": [
+    {
+      "project": "code-smells-project",
+      "base": "6d1ce6248c3e956801010a89d8bdaab48029bf30",
+      "boot": "PASS",
+      "http_calls": [
+        {
+          "method": "GET",
+          "path": "/",
+          "status": 200,
+          "top_level_fields": [
+            "endpoints",
+            "mensagem",
+            "versao"
+          ],
+          "queries": 0
+        },
+        {
+          "method": "GET",
+          "path": "/health",
+          "status": 200,
+          "top_level_fields": [
+            "ambiente",
+            "counts",
+            "database",
+            "db_path",
+            "debug",
+            "secret_key",
+            "status",
+            "versao"
+          ],
+          "queries": 4
+        },
+        {
+          "method": "GET",
+          "path": "/produtos",
+          "status": 200,
+          "top_level_fields": [
+            "dados",
+            "sucesso"
+          ],
+          "queries": 1
+        },
+        {
+          "method": "GET",
+          "path": "/produtos/busca?q=Mouse",
+          "status": 200,
+          "top_level_fields": [
+            "dados",
+            "sucesso",
+            "total"
+          ],
+          "queries": 1
+        },
+        {
+          "method": "GET",
+          "path": "/produtos/1",
+          "status": 200,
+          "top_level_fields": [
+            "dados",
+            "sucesso"
+          ],
+          "queries": 1
+        },
+        {
+          "method": "GET",
+          "path": "/usuarios",
+          "status": 200,
+          "top_level_fields": [
+            "dados",
+            "sucesso"
+          ],
+          "queries": 1
+        },
+        {
+          "method": "GET",
+          "path": "/usuarios/1",
+          "status": 200,
+          "top_level_fields": [
+            "dados",
+            "sucesso"
+          ],
+          "queries": 1
+        },
+        {
+          "method": "POST",
+          "path": "/produtos",
+          "status": 201,
+          "top_level_fields": [
+            "dados",
+            "mensagem",
+            "sucesso"
+          ],
+          "queries": 0
+        },
+        {
+          "method": "PUT",
+          "path": "/produtos/11",
+          "status": 200,
+          "top_level_fields": [
+            "mensagem",
+            "sucesso"
+          ],
+          "queries": 1
+        },
+        {
+          "method": "POST",
+          "path": "/usuarios",
+          "status": 201,
+          "top_level_fields": [
+            "dados",
+            "sucesso"
+          ],
+          "queries": 0
+        },
+        {
+          "method": "POST",
+          "path": "/login",
+          "status": 200,
+          "top_level_fields": [
+            "dados",
+            "mensagem",
+            "sucesso"
+          ],
+          "queries": 1
+        },
+        {
+          "method": "POST",
+          "path": "/pedidos",
+          "status": 201,
+          "top_level_fields": [
+            "dados",
+            "mensagem",
+            "sucesso"
+          ],
+          "queries": 4
+        },
+        {
+          "method": "GET",
+          "path": "/pedidos",
+          "status": 200,
+          "top_level_fields": [
+            "dados",
+            "sucesso"
+          ],
+          "queries": 4
+        },
+        {
+          "method": "GET",
+          "path": "/pedidos/usuario/1",
+          "status": 200,
+          "top_level_fields": [
+            "dados",
+            "sucesso"
+          ],
+          "queries": 4
+        },
+        {
+          "method": "PUT",
+          "path": "/pedidos/1/status",
+          "status": 200,
+          "top_level_fields": [
+            "mensagem",
+            "sucesso"
+          ],
+          "queries": 0
+        },
+        {
+          "method": "GET",
+          "path": "/relatorios/vendas",
+          "status": 200,
+          "top_level_fields": [
+            "dados",
+            "sucesso"
+          ],
+          "queries": 5
+        },
+        {
+          "method": "DELETE",
+          "path": "/produtos/11",
+          "status": 200,
+          "top_level_fields": [
+            "mensagem",
+            "sucesso"
+          ],
+          "queries": 1
+        },
+        {
+          "method": "POST",
+          "path": "/admin/query",
+          "status": 200,
+          "top_level_fields": [
+            "dados",
+            "sucesso"
+          ],
+          "queries": 1
+        },
+        {
+          "method": "POST",
+          "path": "/admin/reset-db",
+          "status": 200,
+          "top_level_fields": [
+            "mensagem",
+            "sucesso"
+          ],
+          "queries": 0
+        },
+        {
+          "method": "POST",
+          "path": "/produtos",
+          "status": 500,
+          "top_level_fields": [
+            "erro"
+          ],
+          "queries": 0
+        }
+      ]
+    },
+    {
+      "project": "ecommerce-api-legacy",
+      "base": "6d1ce6248c3e956801010a89d8bdaab48029bf30",
+      "boot": "PASS",
+      "http_calls": [
+        {
+          "method": "POST",
+          "path": "/api/checkout",
+          "status": 200,
+          "top_level_fields": [
+            "enrollment_id",
+            "msg"
+          ],
+          "queries": 6
+        },
+        {
+          "method": "GET",
+          "path": "/api/admin/financial-report",
+          "status": 200,
+          "top_level_fields": "array",
+          "queries": 7
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/users/2",
+          "status": 200,
+          "top_level_fields": "text",
+          "queries": 1
+        }
+      ]
+    },
+    {
+      "project": "task-manager-api",
+      "base": "6d1ce6248c3e956801010a89d8bdaab48029bf30",
+      "boot": "PASS",
+      "http_calls": [
+        {
+          "method": "GET",
+          "path": "/",
+          "status": 200,
+          "top_level_fields": [
+            "message",
+            "version"
+          ],
+          "queries": 0
+        },
+        {
+          "method": "GET",
+          "path": "/health",
+          "status": 200,
+          "top_level_fields": [
+            "status",
+            "timestamp"
+          ],
+          "queries": 0
+        },
+        {
+          "method": "GET",
+          "path": "/tasks",
+          "status": 200,
+          "top_level_fields": "array",
+          "queries": 17
+        },
+        {
+          "method": "GET",
+          "path": "/tasks/1",
+          "status": 200,
+          "top_level_fields": [
+            "category_id",
+            "created_at",
+            "description",
+            "due_date",
+            "id",
+            "overdue",
+            "priority",
+            "status",
+            "tags",
+            "title",
+            "updated_at",
+            "user_id"
+          ],
+          "queries": 1
+        },
+        {
+          "method": "GET",
+          "path": "/tasks/search?q=API",
+          "status": 200,
+          "top_level_fields": "array",
+          "queries": 1
+        },
+        {
+          "method": "GET",
+          "path": "/tasks/stats",
+          "status": 200,
+          "top_level_fields": [
+            "cancelled",
+            "completion_rate",
+            "done",
+            "in_progress",
+            "overdue",
+            "pending",
+            "total"
+          ],
+          "queries": 6
+        },
+        {
+          "method": "GET",
+          "path": "/users",
+          "status": 200,
+          "top_level_fields": "array",
+          "queries": 4
+        },
+        {
+          "method": "GET",
+          "path": "/users/1",
+          "status": 200,
+          "top_level_fields": [
+            "active",
+            "created_at",
+            "email",
+            "id",
+            "name",
+            "password",
+            "role",
+            "tasks"
+          ],
+          "queries": 2
+        },
+        {
+          "method": "GET",
+          "path": "/users/1/tasks",
+          "status": 200,
+          "top_level_fields": "array",
+          "queries": 2
+        },
+        {
+          "method": "GET",
+          "path": "/reports/summary",
+          "status": 200,
+          "top_level_fields": [
+            "generated_at",
+            "overdue",
+            "overview",
+            "recent_activity",
+            "tasks_by_priority",
+            "tasks_by_status",
+            "user_productivity"
+          ],
+          "queries": 19
+        },
+        {
+          "method": "GET",
+          "path": "/reports/user/1",
+          "status": 200,
+          "top_level_fields": [
+            "statistics",
+            "user"
+          ],
+          "queries": 2
+        },
+        {
+          "method": "GET",
+          "path": "/categories",
+          "status": 200,
+          "top_level_fields": "array",
+          "queries": 5
+        },
+        {
+          "method": "POST",
+          "path": "/tasks",
+          "status": 201,
+          "top_level_fields": [
+            "category_id",
+            "created_at",
+            "description",
+            "due_date",
+            "id",
+            "priority",
+            "status",
+            "tags",
+            "title",
+            "updated_at",
+            "user_id"
+          ],
+          "queries": 3
+        },
+        {
+          "method": "PUT",
+          "path": "/tasks/11",
+          "status": 200,
+          "top_level_fields": [
+            "category_id",
+            "created_at",
+            "description",
+            "due_date",
+            "id",
+            "priority",
+            "status",
+            "tags",
+            "title",
+            "updated_at",
+            "user_id"
+          ],
+          "queries": 3
+        },
+        {
+          "method": "DELETE",
+          "path": "/tasks/11",
+          "status": 200,
+          "top_level_fields": [
+            "message"
+          ],
+          "queries": 2
+        },
+        {
+          "method": "POST",
+          "path": "/users",
+          "status": 201,
+          "top_level_fields": [
+            "active",
+            "created_at",
+            "email",
+            "id",
+            "name",
+            "password",
+            "role"
+          ],
+          "queries": 3
+        },
+        {
+          "method": "PUT",
+          "path": "/users/4",
+          "status": 200,
+          "top_level_fields": [
+            "active",
+            "created_at",
+            "email",
+            "id",
+            "name",
+            "password",
+            "role"
+          ],
+          "queries": 3
+        },
+        {
+          "method": "POST",
+          "path": "/login",
+          "status": 200,
+          "top_level_fields": [
+            "message",
+            "token",
+            "user"
+          ],
+          "queries": 1
+        },
+        {
+          "method": "DELETE",
+          "path": "/users/4",
+          "status": 200,
+          "top_level_fields": [
+            "message"
+          ],
+          "queries": 4
+        },
+        {
+          "method": "POST",
+          "path": "/categories",
+          "status": 201,
+          "top_level_fields": [
+            "color",
+            "created_at",
+            "description",
+            "id",
+            "name"
+          ],
+          "queries": 2
+        },
+        {
+          "method": "PUT",
+          "path": "/categories/5",
+          "status": 200,
+          "top_level_fields": [
+            "color",
+            "created_at",
+            "description",
+            "id",
+            "name"
+          ],
+          "queries": 3
+        },
+        {
+          "method": "DELETE",
+          "path": "/categories/5",
+          "status": 200,
+          "top_level_fields": [
+            "message"
+          ],
+          "queries": 3
+        },
+        {
+          "method": "GET",
+          "path": "/tasks/search?priority=bad",
+          "status": 500,
+          "top_level_fields": "text",
+          "queries": 0
+        }
+      ]
+    }
+  ]
+}

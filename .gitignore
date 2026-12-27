@@ -10,3 +10,9 @@ venv/
 # SQLite
 *.db
 instance/
+
+# SQLite journal and offline migration backups
+*.db-*
+*.bak
+
+/DESAFIO.md

@@ -1,93 +1,64 @@
-"""Report use cases and response assembly."""
-
-from datetime import datetime, timedelta
-
-from repositories import report_repository
-from services.use_case_helpers import _error
-
-
-def summary_report(limit, offset):
-    cutoff = datetime.utcnow()
-    seven_days_ago = cutoff - timedelta(days=7)
-    data = report_repository.get_summary_data(cutoff, seven_days_ago, limit, offset)
-
-    overdue_list = [
-        {
-            "id": task.id,
-            "title": task.title,
-            "due_date": str(task.due_date),
-            "days_overdue": (cutoff - task.due_date).days,
-        }
-        for task in data["overdue_tasks"]
-    ]
-
-    user_stats = []
-    for user_id, user_name, user_total, completed in data["user_productivity_rows"]:
-        user_stats.append(
-            {
-                "user_id": user_id,
-                "user_name": user_name,
-                "total_tasks": user_total,
-                "completed_tasks": completed,
-                "completion_rate": round((completed / user_total) * 100, 2) if user_total else 0,
-            }
-        )
-
-    status_counts = data["status_counts"]
-    priority_counts = data["priority_counts"]
-    overdue_count = data["overdue_count"]
-    user_productivity_total = data["user_productivity_total"]
-    return {
-        "generated_at": str(cutoff),
-        "overview": {
-            "total_tasks": data["total_tasks"],
-            "total_users": data["total_users"],
-            "total_categories": data["total_categories"],
-        },
-        "tasks_by_status": {
-            "pending": status_counts.get("pending", 0),
-            "in_progress": status_counts.get("in_progress", 0),
-            "done": status_counts.get("done", 0),
-            "cancelled": status_counts.get("cancelled", 0),
-        },
-        "tasks_by_priority": {
-            "critical": priority_counts.get(1, 0),
-            "high": priority_counts.get(2, 0),
-            "medium": priority_counts.get(3, 0),
-            "low": priority_counts.get(4, 0),
-            "minimal": priority_counts.get(5, 0),
-        },
-        "overdue": {
-            "count": overdue_count,
-            "tasks": overdue_list,
-            "tasks_truncated": offset + len(overdue_list) < overdue_count,
-        },
-        "recent_activity": {
-            "tasks_created_last_7_days": data["tasks_created_last_7_days"],
-            "tasks_completed_last_7_days": data["tasks_completed_last_7_days"],
-        },
-        "user_productivity": user_stats,
-        "user_productivity_total": user_productivity_total,
-        "user_productivity_truncated": offset + len(user_stats) < user_productivity_total,
-    }
+from datetime import timedelta
+from database import db
+from models import Task, Category
+from repositories import tasks, reports
+from services import user_service
+from validation import category_data
+from auth import require_privileged
+from errors import DomainError
+from utils.helpers import utc_now, calculate_percentage, VALID_STATUSES
 
 
-def user_report(user_id):
-    cutoff = datetime.utcnow()
-    user, row = report_repository.get_user_report_data(user_id, cutoff)
-    if user is None:
-        return _error("Usuário não encontrado", 404)
-    total, done, pending, in_progress, cancelled, overdue, high_priority = row
-    return {
-        "user": {"id": user.id, "name": user.name, "email": user.email},
-        "statistics": {
-            "total_tasks": total,
-            "done": done,
-            "pending": pending,
-            "in_progress": in_progress,
-            "cancelled": cancelled,
-            "overdue": overdue,
-            "high_priority": high_priority,
-            "completion_rate": round((done / total) * 100, 2) if total else 0,
-        },
-    }, 200
+def summary(actor):
+    require_privileged(actor)
+    now = utc_now()
+    task_rows = tasks.list_tasks()
+    status = tasks.grouped(Task.status)
+    priorities = tasks.grouped(Task.priority)
+    productivity = reports.user_productivity()
+    category_rows = reports.category_counts()
+    overdue = [task for task in task_rows if task.is_overdue()]
+    recent = now - timedelta(days=7)
+    return {'generated_at': str(now),
+            'overview': {'total_tasks': len(task_rows), 'total_users': len(productivity), 'total_categories': len(category_rows)},
+            'tasks_by_status': {key: status.get(key, 0) for key in VALID_STATUSES},
+            'tasks_by_priority': {label: priorities.get(index, 0) for index, label in enumerate(('critical','high','medium','low','minimal'),1)},
+            'overdue': {'count': len(overdue), 'tasks': [{'id': task.id, 'title': task.title, 'due_date': str(task.due_date), 'days_overdue': (now-task.due_date).days} for task in overdue]},
+            'recent_activity': {'tasks_created_last_7_days': sum(task.created_at >= recent for task in task_rows),
+                                'tasks_completed_last_7_days': sum(task.status == 'done' and task.updated_at >= recent for task in task_rows)},
+            'user_productivity': [{'user_id': uid, 'user_name': name, 'total_tasks': total, 'completed_tasks': done,
+                                  'completion_rate': calculate_percentage(done,total)} for uid,name,total,done in productivity]}
+
+
+def user_report(user_id, actor):
+    user = user_service.get(user_id, actor)
+    records = tasks.list_tasks(user_id)
+    counts = {status: sum(task.status == status for task in records) for status in VALID_STATUSES}
+    return {'user': {'id': user.id, 'name': user.name, 'email': user.email},
+            'statistics': {'total_tasks': len(records), **counts, 'overdue': sum(task.is_overdue() for task in records),
+                           'high_priority': sum(task.priority <= 2 for task in records),
+                           'completion_rate': calculate_percentage(counts['done'],len(records))}}
+
+
+def get_category(category_id):
+    category = reports.get_category(category_id)
+    if category is None: raise DomainError('Categoria não encontrada',404)
+    return category
+
+
+def save_category(data, actor, category_id=None):
+    require_privileged(actor)
+    values = category_data(data, creating=category_id is None)
+    category = get_category(category_id) if category_id is not None else Category()
+    for key,value in values.items(): setattr(category,key,value)
+    db.session.add(category)
+    db.session.commit()
+    return category
+
+
+def delete_category(category_id, actor):
+    require_privileged(actor)
+    category = get_category(category_id)
+    db.session.execute(db.update(Task).where(Task.category_id == category_id).values(category_id=None))
+    db.session.delete(category)
+    db.session.commit()

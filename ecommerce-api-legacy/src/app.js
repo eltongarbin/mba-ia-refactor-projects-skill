@@ -1,63 +1,54 @@
 const express = require('express');
-const { createConfig } = require('./config');
-const { Database } = require('./database');
-const { createApiRouter } = require('./routes');
-const {
-    AppError,
-    createAuthenticationService,
-    createEmailOutboxService,
-    createPaymentProcessor,
-    createSessionMaintenanceService,
-} = require('./services');
+const { settings } = require('./config');
+const { Database } = require('./models/database');
+const { CheckoutRepository } = require('./models/checkoutRepository');
+const { ReportRepository } = require('./models/reportRepository');
+const { UserRepository } = require('./models/userRepository');
+const { CheckoutService, DemoPaymentGateway } = require('./services/checkoutService');
+const { ReportService } = require('./services/reportService');
+const { routes } = require('./routes');
+const { errors, AppError } = require('./errors');
+const { hashPassword } = require('./security');
 
-async function createApp(options = {}) {
-    const config = createConfig(options.config || {});
-    const db = options.db || await Database.open(config.databasePath);
-
-    try {
-        await db.initialize({ seedDatabase: config.seedDatabase });
-    } catch (error) {
-        if (!options.db) await db.close().catch(() => {});
-        throw error;
+async function createApp(overrides = {}, dependencies = {}) {
+  const config = settings(overrides);
+  const db = dependencies.database || new Database(config.database);
+  try {
+    await db.init();
+    if (config.seed) {
+      if (typeof config.demoPassword !== 'string' || config.demoPassword.length < 8) throw new Error('DEMO_PASSWORD deve ter >=8 caracteres');
+      const hash = await hashPassword(config.demoPassword);
+      await db.transaction(async tx => {
+        if (!await tx.get('SELECT id FROM courses LIMIT 1')) {
+          await tx.run("INSERT INTO courses (title,price,active) VALUES (?, ?, 1), (?, ?, 1)", ['Clean Architecture', 997, 'Docker', 497]);
+        }
+        if (!await tx.get('SELECT id FROM users WHERE email=?', ['leonan@fullcycle.com.br'])) {
+          await tx.run('INSERT INTO users (name,email,pass) VALUES (?,?,?)', ['Leonan', 'leonan@fullcycle.com.br', hash]);
+        }
+      });
     }
-
-    const emailOutboxService = createEmailOutboxService(db, {
-        emailDelivery: options.emailDelivery,
-        encryptionKey: options.emailOutboxEncryptionKey ?? process.env.EMAIL_OUTBOX_ENCRYPTION_KEY,
-    });
-    const authenticationService = createAuthenticationService(db, { emailOutboxService });
-    const sessionMaintenanceService = createSessionMaintenanceService(db);
-
+    const checkoutRepo = dependencies.checkoutRepository || new CheckoutRepository(db);
     const app = express();
     app.disable('x-powered-by');
-    app.set('trust proxy', config.trustProxyHops);
-    app.use('/api', createApiRouter({
-        db,
-        config,
-        authenticationService,
-        paymentProcessor: options.paymentProcessor ?? createPaymentProcessor(config.paymentMode),
-    }));
-
-    app.use((error, _req, res, _next) => {
-        if (error instanceof AppError) {
-            res.status(error.status).json({ msg: error.message });
-            return;
-        }
-        if (error && error.type === 'entity.parse.failed') {
-            res.status(400).json({ msg: 'JSON inválido' });
-            return;
-        }
-
-        // Log only stable error metadata, never request bodies or payment data.
-        console.error('Falha interna na API', error && error.code ? error.code : 'INTERNAL_ERROR');
-        res.status(500).json({ msg: 'Erro interno' });
-    });
-
-    app.locals.database = db;
-    app.locals.config = config;
-    app.locals.emailOutboxService = emailOutboxService;
-    app.locals.sessionMaintenanceService = sessionMaintenanceService;
-    return app;
+    app.use(express.json({ limit: '64kb' }));
+    app.use(routes(config, new CheckoutService(checkoutRepo, dependencies.gateway || new DemoPaymentGateway()),
+      new ReportService(new ReportRepository(db)), new UserRepository(db)));
+    app.use((req, res, next) => next(new AppError('Não encontrado', 404)));
+    app.use(errors);
+    return { app, db, config };
+  } catch (error) {
+    await db.close();
+    throw error;
+  }
 }
 
-module.exports = { createApp };
+async function start() {
+  const { app, db, config } = await createApp();
+  const server = app.listen(config.port, config.host, () => console.log(`LMS pronto em ${config.host}:${server.address().port} (pagamento simulado)`));
+  const stop = () => server.close(() => db.close().then(() => process.exit(0)));
+  process.once('SIGTERM', stop);
+  process.once('SIGINT', stop);
+  return server;
+}
+if (require.main === module) start().catch(error => { console.error(error.message); process.exitCode = 1; });
+module.exports = { createApp, start };

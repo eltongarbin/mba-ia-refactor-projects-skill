@@ -1,0 +1,162 @@
+{
+  "project": "ecommerce-api-legacy",
+  "source_files": 16,
+  "physical_lines": 475,
+  "languages": {
+    "JavaScript": 16
+  },
+  "framework_evidence": [
+    {
+      "framework": "express",
+      "file": "src/app.js",
+      "line": 1
+    },
+    {
+      "framework": "express",
+      "file": "src/routes.js",
+      "line": 1
+    }
+  ],
+  "declared_dependencies": {
+    "express": "^4.18.2"
+  },
+  "locked_dependencies": {
+    "express": "4.22.3"
+  },
+  "installed_versions": "NOT_EXECUTED",
+  "tables": [
+    "audit_logs",
+    "courses",
+    "enrollments",
+    "payments",
+    "users"
+  ],
+  "files": [
+    {
+      "path": "scripts/reset-password.js",
+      "language": "JavaScript",
+      "lines": 22
+    },
+    {
+      "path": "src/app.js",
+      "language": "JavaScript",
+      "lines": 54
+    },
+    {
+      "path": "src/config.js",
+      "language": "JavaScript",
+      "lines": 14
+    },
+    {
+      "path": "src/controllers/adminController.js",
+      "language": "JavaScript",
+      "lines": 15
+    },
+    {
+      "path": "src/controllers/checkoutController.js",
+      "language": "JavaScript",
+      "lines": 6
+    },
+    {
+      "path": "src/errors.js",
+      "language": "JavaScript",
+      "lines": 12
+    },
+    {
+      "path": "src/models/checkoutRepository.js",
+      "language": "JavaScript",
+      "lines": 11
+    },
+    {
+      "path": "src/models/database.js",
+      "language": "JavaScript",
+      "lines": 58
+    },
+    {
+      "path": "src/models/reportRepository.js",
+      "language": "JavaScript",
+      "lines": 10
+    },
+    {
+      "path": "src/models/userRepository.js",
+      "language": "JavaScript",
+      "lines": 12
+    },
+    {
+      "path": "src/routes.js",
+      "language": "JavaScript",
+      "lines": 13
+    },
+    {
+      "path": "src/security.js",
+      "language": "JavaScript",
+      "lines": 27
+    },
+    {
+      "path": "src/services/checkoutService.js",
+      "language": "JavaScript",
+      "lines": 27
+    },
+    {
+      "path": "src/services/reportService.js",
+      "language": "JavaScript",
+      "lines": 16
+    },
+    {
+      "path": "src/validation.js",
+      "language": "JavaScript",
+      "lines": 20
+    },
+    {
+      "path": "tests/api.test.js",
+      "language": "JavaScript",
+      "lines": 158
+    }
+  ],
+  "route_candidates": [
+    {
+      "file": "src/routes.js",
+      "line": 8,
+      "path": "/api/checkout",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "src/routes.js",
+      "line": 9,
+      "path": "/api/admin/financial-report",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "src/routes.js",
+      "line": 10,
+      "path": "/api/users/:id",
+      "methods": [
+        "DELETE"
+      ]
+    }
+  ],
+  "syntax_errors": [],
+  "limits": [
+    "Heuristic inventory; manual semantic analysis required",
+    "Routes may miss prefixes, dynamic registration and other frameworks",
+    "No application code imported or executed"
+  ],
+  "excluded_directories": [
+    ".agents",
+    ".claude",
+    ".git",
+    ".venv",
+    "__pycache__",
+    "build",
+    "coverage",
+    "dist",
+    "instance",
+    "node_modules",
+    "vendor",
+    "venv"
+  ]
+}

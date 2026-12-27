@@ -1,0 +1,16 @@
+$ .venv/bin/python -W error::DeprecationWarning -m unittest discover -s tests -v
+METRIC task-manager: 1 -> 21 tasks, query counts {'/tasks': 2, '/users': 2, '/categories': 2, '/reports/summary': 6}
+test_all_22_original_method_path_contracts (test_api.TaskTests.test_all_22_original_method_path_contracts) ... ok
+test_authentication_expiry_tamper_and_role_escalation (test_api.TaskTests.test_authentication_expiry_tamper_and_role_escalation) ... ok
+test_delete_user_with_tasks_is_atomic_on_database_failure (test_api.TaskTests.test_delete_user_with_tasks_is_atomic_on_database_failure) ... ok
+test_factory_restart_and_required_configuration (test_api.TaskTests.test_factory_restart_and_required_configuration) ... ok
+test_input_types_dates_filters_and_duplicate_email (test_api.TaskTests.test_input_types_dates_filters_and_duplicate_email) ... ok
+test_legacy_md5_upgraded_only_after_verification_and_not_serialized (test_api.TaskTests.test_legacy_md5_upgraded_only_after_verification_and_not_serialized) ... ok
+test_owner_permissions_and_scoped_stats (test_api.TaskTests.test_owner_permissions_and_scoped_stats) ... ok
+test_query_counts_constant_for_distinct_related_users (test_api.TaskTests.test_query_counts_constant_for_distinct_related_users) ... ok
+test_reports_categories_and_overdue_consistency (test_api.TaskTests.test_reports_categories_and_overdue_consistency) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 2.196s
+
+OK

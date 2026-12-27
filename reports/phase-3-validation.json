@@ -1,0 +1,471 @@
+{
+  "status": "PASS",
+  "approval": "sim — explicit user confirmation after publication of all three plans",
+  "checkpoint_commit": "6d6dfbc8004a37b4a0f26d52ba44fe14e5378493",
+  "projects": [
+    {
+      "project": "code-smells-project",
+      "suite": "PASS",
+      "tests": 15,
+      "runtime": {
+        "python": "3.12.14",
+        "packages": {
+          "itsdangerous": "2.2.0",
+          "flask-cors": "5.0.1",
+          "Werkzeug": "3.1.9",
+          "Flask": "3.1.1",
+          "MarkupSafe": "3.0.4",
+          "Jinja2": "3.1.6",
+          "click": "8.5.1",
+          "blinker": "1.9.0"
+        }
+      },
+      "http_requests": 118,
+      "original_contracts": [
+        {
+          "method": "GET",
+          "path": "/produtos",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/produtos/busca",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/produtos/<int:id>",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/produtos",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "PUT",
+          "path": "/produtos/<int:id>",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "DELETE",
+          "path": "/produtos/<int:id>",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/usuarios",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/usuarios/<int:id>",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/usuarios",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/login",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/pedidos",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/pedidos",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/pedidos/usuario/<int:usuario_id>",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "PUT",
+          "path": "/pedidos/<int:pedido_id>/status",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/relatorios/vendas",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/health",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/admin/reset-db",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/admin/query",
+          "status": "PASS",
+          "expected_success_statuses": [
+            403
+          ]
+        }
+      ],
+      "boot": "PASS"
+    },
+    {
+      "project": "ecommerce-api-legacy",
+      "suite": "PASS",
+      "tests": 11,
+      "runtime": {
+        "node": "v24.22.1",
+        "express": "4.22.3",
+        "sqlite": "node:sqlite"
+      },
+      "http_requests": 45,
+      "original_contracts": [
+        {
+          "method": "POST",
+          "path": "/api/checkout",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/api/admin/financial-report",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/users/:id",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        }
+      ],
+      "boot": "PASS"
+    },
+    {
+      "project": "task-manager-api",
+      "suite": "PASS",
+      "tests": 9,
+      "runtime": {
+        "python": "3.12.14",
+        "packages": {
+          "itsdangerous": "2.2.0",
+          "typing_extensions": "4.16.0",
+          "Werkzeug": "3.1.9",
+          "Flask-SQLAlchemy": "3.1.1",
+          "MarkupSafe": "3.0.4",
+          "Flask": "3.0.0",
+          "SQLAlchemy": "2.1.8",
+          "Flask-Cors": "4.0.0",
+          "Jinja2": "3.1.6",
+          "click": "8.5.1",
+          "blinker": "1.9.0"
+        }
+      },
+      "http_requests": 98,
+      "original_contracts": [
+        {
+          "method": "GET",
+          "path": "/health",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/reports/summary",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/reports/user/<int:user_id>",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/categories",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/categories",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "PUT",
+          "path": "/categories/<int:cat_id>",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "DELETE",
+          "path": "/categories/<int:cat_id>",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/tasks",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/tasks/<int:task_id>",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/tasks",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "PUT",
+          "path": "/tasks/<int:task_id>",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "DELETE",
+          "path": "/tasks/<int:task_id>",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/tasks/search",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/tasks/stats",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/users",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/users/<int:user_id>",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/users",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "PUT",
+          "path": "/users/<int:user_id>",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "DELETE",
+          "path": "/users/<int:user_id>",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/users/<int:user_id>/tasks",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/login",
+          "status": "PASS",
+          "expected_success_statuses": [
+            200,
+            201
+          ]
+        }
+      ],
+      "boot": "PASS"
+    }
+  ],
+  "application_tests": 35,
+  "inventory_tests": 5,
+  "original_contracts_covered": 44,
+  "limits": [
+    "Payment gateway and notifications are injected/simulated; no real charge or SMTP",
+    "No separate Claude CLI invocation; Codex followed SKILL.md phases",
+    "Checks run locally; no remote CI result claimed"
+  ]
+}

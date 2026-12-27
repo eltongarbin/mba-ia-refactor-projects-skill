@@ -1,56 +1,57 @@
-# Project analysis protocol
+# Análise de projeto
 
-Use this checklist in Phase 1 without writing to application code.
+## Inventário e stack
 
-## 1. Establish scope and stack
+- Usar `rg --files` ou inventário sem executar o projeto. Excluir `.git`,
+  `.venv`, `node_modules`, builds, vendored, a skill e bancos locais.
+- Python: `pyproject.toml`, requirements e imports; Flask por `Flask`,
+  `Blueprint` e `add_url_rule`; Django por settings/urls/models; FastAPI por
+  `FastAPI` e APIRouter. Não assumir Flask pela extensão `.py`.
+- JavaScript/TypeScript: package.json + lock + imports. Express por `express()`
+  e router; Nest por decorators/modules. Distinguir dependência declarada de
+  framework realmente utilizado e versão de lock de versão instalada.
+- Outras stacks: pom/gradle e annotations Spring; csproj e ASP.NET; go.mod e
+  handlers Go; Gemfile e Rails; composer e Laravel. Se não houver adaptador,
+  ler manifests, entry point e rotas nativos, declarar limites e adaptar o
+  workflow em vez de converter o projeto para Python ou JavaScript.
+- Banco: imports/drivers, URI de configuração, migrações, CREATE TABLE,
+  modelos ORM, constraints e PRAGMAs. Um arquivo `.db` sozinho não identifica
+  política transacional. Não ler `.env` para imprimir segredos.
 
-Inspect the project root and a bounded set of application files: manifests/lockfiles, README/run scripts, entry point, route registration, representative handlers, data models, persistence/configuration, and tests. Do not open ignored files without specific permission.
+## Mapa arquitetural
 
-Record:
+Traçar `HTTP → rota/view → controller → serviço → model/repositório → banco`.
+Anotar componentes externos, fluxo de erro, lifecycle de conexão e transação.
+Não atribuir MVC só porque existem pastas models e routes. Verificar quem lê
+request, executa SQL, decide regras de domínio e serializa a resposta.
 
-| Item | Evidence to capture |
-|---|---|
-| Domain and API purpose | README, route names, model/entity names |
-| Language/runtime | file extensions and manifest/runtime pin |
-| Framework | import/dependency and version |
-| Persistence | driver/ORM, database kind, configuration source |
-| Entrypoint and boot | module, command, required environment (names only) |
-| Existing architecture | route/view, controller, service, model/repository, config, error layer |
-| Tests and checks | discovered test files and manifest scripts; do not claim absent until searched |
-| Security constraints | destructive handlers, arbitrary query execution, authentication boundaries; never invoke dangerous behavior |
+Registrar quantidade de arquivos fonte (incluindo init/seed quando no escopo)
+e linhas físicas, além de lista de exclusões. Arquivos vazios contam no total.
+Usar `nl -ba` ou AST para linhas exatas. Ler fonte completa; um regex é apenas
+um sinal e arquivos enormes exigem leitura por trechos, não inferência.
 
-Resolve version from the checked-in manifest/lockfile first. If a package version is only a range or not installed, say so; do not claim the resolved version. Never print secret values.
+## Domínio e contratos
 
-## 2. Map request flows and routes
+Inferir domínio de entidades e operações, não do nome do diretório: um
+"ecommerce" pode implementar um LMS com cursos, matrículas e pagamentos.
+Inventariar cada método/path, parâmetros, exemplos, status de sucesso/erro,
+JSON, efeitos persistentes, autenticação e dependências. Ler api.http,
+README e testes, mas considerar o código como fonte do comportamento real.
 
-Build a route inventory from explicit route decorators, router registrations, or framework route definitions. For each route capture:
+## Formato do resumo
 
-- HTTP method and path (including path/query parameters)
-- Handler/controller and downstream calls
-- Success status and response shape, based on source or safe tests
-- Expected validation/error statuses when evidenced
-- Whether authentication/authorization is present
-- Whether the endpoint can mutate/delete data or execute caller-supplied commands/queries
+```text
+PHASE 1: PROJECT ANALYSIS
+Project / base commit:
+Language / evidence:
+Framework / declared / locked / installed:
+Dependencies / database / tables:
+Domain:
+Current architecture:
+Source files / physical lines / exclusions:
+Entry point / routes / tests:
+Limits / unknowns:
+```
 
-Trace representative flows end to end: request parsing → validation → domain orchestration → persistence → serialization/response. Mark each responsibility that is mixed into another layer. A route inventory derived only from source is a source-level contract, not runtime proof.
-
-## 3. Review deprecated APIs precisely
-
-Search for APIs explicitly marked deprecated by the project’s framework/library. For each candidate:
-
-1. Record the exact symbol, callsite, package, and version declared/installed.
-2. Check official migration/release documentation applicable to that version.
-3. Distinguish “deprecated,” “removed,” “legacy but supported,” and “possible future change.”
-4. State the current recommended replacement and compatibility caveat.
-5. If the version or source cannot be established, mark “not verified” and do not count it as a confirmed finding.
-
-Examples of candidates worth checking, not blanket findings: ORM query helpers such as `Query.get`, framework lifecycle hooks, old request APIs, and deprecated standard-library functions. Confirm against the actual version; names alone are insufficient.
-
-## 4. Evidence and counting discipline
-
-- Cite `path/to/file.ext:line` and a short, non-sensitive description of the relevant code.
-- A finding may cite a compact line range when the behavior spans lines.
-- Split findings only when they have independent causes/remediations. Do not count multiple symptoms of one root cause as separate findings.
-- Severity describes impact in the observed context, not how ugly code looks.
-- Count files examined and report any scope limitations.
-- Separate confirmed findings, unverified observations, and recommendations.
+Não confundir análise estática com execução: boot e regressão pertencem à
+validação. O helper de inventário é somente leitura, não um auditor completo.

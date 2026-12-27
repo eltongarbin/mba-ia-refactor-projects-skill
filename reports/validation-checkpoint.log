@@ -1,0 +1,15 @@
+code-smells-project: 4 sources, 12 findings, phase 3 PENDING
+ecommerce-api-legacy: 3 sources, 12 findings, phase 3 PENDING
+task-manager-api: 15 sources, 9 findings, phase 3 PENDING
+PASS: skill copies, references, catalogs, audit counts and baseline line ranges
+Application refactoring / boot / endpoint regression: NOT EXECUTED; awaiting confirmation
+test_all_three_saved_inventories_match_actual_sources (test_inventory.InventoryTests.test_all_three_saved_inventories_match_actual_sources) ... ok
+test_flask_inventory_is_read_only_and_does_not_execute_source (test_inventory.InventoryTests.test_flask_inventory_is_read_only_and_does_not_execute_source) ... ok
+test_node_distinguishes_declared_and_locked_versions (test_inventory.InventoryTests.test_node_distinguishes_declared_and_locked_versions) ... ok
+test_symlink_does_not_include_external_source (test_inventory.InventoryTests.test_symlink_does_not_include_external_source) ... ok
+test_unknown_framework_stays_unknown_and_syntax_error_is_reported (test_inventory.InventoryTests.test_unknown_framework_stays_unknown_and_syntax_error_is_reported) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.031s
+
+OK

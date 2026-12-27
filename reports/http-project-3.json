@@ -1,0 +1,590 @@
+[
+  {
+    "method": "GET",
+    "path": "/",
+    "status": 200,
+    "test": "test_all_22_original_method_path_contracts"
+  },
+  {
+    "method": "GET",
+    "path": "/health",
+    "status": 200,
+    "test": "test_all_22_original_method_path_contracts"
+  },
+  {
+    "method": "GET",
+    "path": "/tasks",
+    "status": 200,
+    "test": "test_all_22_original_method_path_contracts"
+  },
+  {
+    "method": "GET",
+    "path": "/tasks/1",
+    "status": 200,
+    "test": "test_all_22_original_method_path_contracts"
+  },
+  {
+    "method": "GET",
+    "path": "/tasks/search?q=Tarefa",
+    "status": 200,
+    "test": "test_all_22_original_method_path_contracts"
+  },
+  {
+    "method": "GET",
+    "path": "/tasks/stats",
+    "status": 200,
+    "test": "test_all_22_original_method_path_contracts"
+  },
+  {
+    "method": "GET",
+    "path": "/users",
+    "status": 200,
+    "test": "test_all_22_original_method_path_contracts"
+  },
+  {
+    "method": "GET",
+    "path": "/users/2",
+    "status": 200,
+    "test": "test_all_22_original_method_path_contracts"
+  },
+  {
+    "method": "GET",
+    "path": "/users/2/tasks",
+    "status": 200,
+    "test": "test_all_22_original_method_path_contracts"
+  },
+  {
+    "method": "GET",
+    "path": "/reports/summary",
+    "status": 200,
+    "test": "test_all_22_original_method_path_contracts"
+  },
+  {
+    "method": "GET",
+    "path": "/reports/user/2",
+    "status": 200,
+    "test": "test_all_22_original_method_path_contracts"
+  },
+  {
+    "method": "GET",
+    "path": "/categories",
+    "status": 200,
+    "test": "test_all_22_original_method_path_contracts"
+  },
+  {
+    "method": "POST",
+    "path": "/tasks",
+    "status": 201,
+    "test": "test_all_22_original_method_path_contracts"
+  },
+  {
+    "method": "PUT",
+    "path": "/tasks/2",
+    "status": 200,
+    "test": "test_all_22_original_method_path_contracts"
+  },
+  {
+    "method": "GET",
+    "path": "/tasks/2",
+    "status": 200,
+    "test": "test_all_22_original_method_path_contracts"
+  },
+  {
+    "method": "DELETE",
+    "path": "/tasks/2",
+    "status": 200,
+    "test": "test_all_22_original_method_path_contracts"
+  },
+  {
+    "method": "POST",
+    "path": "/users",
+    "status": 201,
+    "test": "test_all_22_original_method_path_contracts"
+  },
+  {
+    "method": "PUT",
+    "path": "/users/3",
+    "status": 200,
+    "test": "test_all_22_original_method_path_contracts"
+  },
+  {
+    "method": "POST",
+    "path": "/login",
+    "status": 200,
+    "test": "test_all_22_original_method_path_contracts"
+  },
+  {
+    "method": "DELETE",
+    "path": "/users/3",
+    "status": 200,
+    "test": "test_all_22_original_method_path_contracts"
+  },
+  {
+    "method": "POST",
+    "path": "/categories",
+    "status": 201,
+    "test": "test_all_22_original_method_path_contracts"
+  },
+  {
+    "method": "PUT",
+    "path": "/categories/2",
+    "status": 200,
+    "test": "test_all_22_original_method_path_contracts"
+  },
+  {
+    "method": "DELETE",
+    "path": "/categories/2",
+    "status": 200,
+    "test": "test_all_22_original_method_path_contracts"
+  },
+  {
+    "method": "GET",
+    "path": "/tasks",
+    "status": 401,
+    "test": "test_authentication_expiry_tamper_and_role_escalation"
+  },
+  {
+    "method": "GET",
+    "path": "/tasks",
+    "status": 401,
+    "test": "test_authentication_expiry_tamper_and_role_escalation"
+  },
+  {
+    "method": "GET",
+    "path": "/tasks",
+    "status": 401,
+    "test": "test_authentication_expiry_tamper_and_role_escalation"
+  },
+  {
+    "method": "GET",
+    "path": "/users",
+    "status": 403,
+    "test": "test_authentication_expiry_tamper_and_role_escalation"
+  },
+  {
+    "method": "GET",
+    "path": "/reports/summary",
+    "status": 403,
+    "test": "test_authentication_expiry_tamper_and_role_escalation"
+  },
+  {
+    "method": "PUT",
+    "path": "/users/2",
+    "status": 403,
+    "test": "test_authentication_expiry_tamper_and_role_escalation"
+  },
+  {
+    "method": "POST",
+    "path": "/users",
+    "status": 403,
+    "test": "test_authentication_expiry_tamper_and_role_escalation"
+  },
+  {
+    "method": "GET",
+    "path": "/tasks",
+    "status": 401,
+    "test": "test_authentication_expiry_tamper_and_role_escalation"
+  },
+  {
+    "method": "DELETE",
+    "path": "/users/2",
+    "status": 409,
+    "test": "test_delete_user_with_tasks_is_atomic_on_database_failure"
+  },
+  {
+    "method": "POST",
+    "path": "/tasks",
+    "status": 400,
+    "test": "test_input_types_dates_filters_and_duplicate_email"
+  },
+  {
+    "method": "PUT",
+    "path": "/tasks/1",
+    "status": 400,
+    "test": "test_input_types_dates_filters_and_duplicate_email"
+  },
+  {
+    "method": "POST",
+    "path": "/tasks",
+    "status": 400,
+    "test": "test_input_types_dates_filters_and_duplicate_email"
+  },
+  {
+    "method": "PUT",
+    "path": "/tasks/1",
+    "status": 400,
+    "test": "test_input_types_dates_filters_and_duplicate_email"
+  },
+  {
+    "method": "POST",
+    "path": "/tasks",
+    "status": 400,
+    "test": "test_input_types_dates_filters_and_duplicate_email"
+  },
+  {
+    "method": "PUT",
+    "path": "/tasks/1",
+    "status": 400,
+    "test": "test_input_types_dates_filters_and_duplicate_email"
+  },
+  {
+    "method": "POST",
+    "path": "/tasks",
+    "status": 400,
+    "test": "test_input_types_dates_filters_and_duplicate_email"
+  },
+  {
+    "method": "PUT",
+    "path": "/tasks/1",
+    "status": 400,
+    "test": "test_input_types_dates_filters_and_duplicate_email"
+  },
+  {
+    "method": "POST",
+    "path": "/tasks",
+    "status": 400,
+    "test": "test_input_types_dates_filters_and_duplicate_email"
+  },
+  {
+    "method": "PUT",
+    "path": "/tasks/1",
+    "status": 400,
+    "test": "test_input_types_dates_filters_and_duplicate_email"
+  },
+  {
+    "method": "POST",
+    "path": "/tasks",
+    "status": 400,
+    "test": "test_input_types_dates_filters_and_duplicate_email"
+  },
+  {
+    "method": "PUT",
+    "path": "/tasks/1",
+    "status": 400,
+    "test": "test_input_types_dates_filters_and_duplicate_email"
+  },
+  {
+    "method": "POST",
+    "path": "/tasks",
+    "status": 400,
+    "test": "test_input_types_dates_filters_and_duplicate_email"
+  },
+  {
+    "method": "PUT",
+    "path": "/tasks/1",
+    "status": 400,
+    "test": "test_input_types_dates_filters_and_duplicate_email"
+  },
+  {
+    "method": "POST",
+    "path": "/tasks",
+    "status": 400,
+    "test": "test_input_types_dates_filters_and_duplicate_email"
+  },
+  {
+    "method": "PUT",
+    "path": "/tasks/1",
+    "status": 400,
+    "test": "test_input_types_dates_filters_and_duplicate_email"
+  },
+  {
+    "method": "POST",
+    "path": "/tasks",
+    "status": 400,
+    "test": "test_input_types_dates_filters_and_duplicate_email"
+  },
+  {
+    "method": "PUT",
+    "path": "/tasks/1",
+    "status": 400,
+    "test": "test_input_types_dates_filters_and_duplicate_email"
+  },
+  {
+    "method": "POST",
+    "path": "/tasks",
+    "status": 400,
+    "test": "test_input_types_dates_filters_and_duplicate_email"
+  },
+  {
+    "method": "PUT",
+    "path": "/tasks/1",
+    "status": 400,
+    "test": "test_input_types_dates_filters_and_duplicate_email"
+  },
+  {
+    "method": "POST",
+    "path": "/tasks",
+    "status": 400,
+    "test": "test_input_types_dates_filters_and_duplicate_email"
+  },
+  {
+    "method": "PUT",
+    "path": "/tasks/1",
+    "status": 400,
+    "test": "test_input_types_dates_filters_and_duplicate_email"
+  },
+  {
+    "method": "PUT",
+    "path": "/categories/1",
+    "status": 400,
+    "test": "test_input_types_dates_filters_and_duplicate_email"
+  },
+  {
+    "method": "POST",
+    "path": "/login",
+    "status": 400,
+    "test": "test_input_types_dates_filters_and_duplicate_email"
+  },
+  {
+    "method": "POST",
+    "path": "/users",
+    "status": 400,
+    "test": "test_input_types_dates_filters_and_duplicate_email"
+  },
+  {
+    "method": "GET",
+    "path": "/tasks/search?priority=bad",
+    "status": 400,
+    "test": "test_input_types_dates_filters_and_duplicate_email"
+  },
+  {
+    "method": "GET",
+    "path": "/tasks/search?priority=99",
+    "status": 400,
+    "test": "test_input_types_dates_filters_and_duplicate_email"
+  },
+  {
+    "method": "GET",
+    "path": "/tasks/search?user_id=bad",
+    "status": 400,
+    "test": "test_input_types_dates_filters_and_duplicate_email"
+  },
+  {
+    "method": "GET",
+    "path": "/tasks/9999",
+    "status": 404,
+    "test": "test_input_types_dates_filters_and_duplicate_email"
+  },
+  {
+    "method": "GET",
+    "path": "/tasks/9223372036854775808",
+    "status": 400,
+    "test": "test_input_types_dates_filters_and_duplicate_email"
+  },
+  {
+    "method": "POST",
+    "path": "/categories",
+    "status": 400,
+    "test": "test_input_types_dates_filters_and_duplicate_email"
+  },
+  {
+    "method": "POST",
+    "path": "/users",
+    "status": 409,
+    "test": "test_input_types_dates_filters_and_duplicate_email"
+  },
+  {
+    "method": "POST",
+    "path": "/tasks",
+    "status": 400,
+    "test": "test_input_types_dates_filters_and_duplicate_email"
+  },
+  {
+    "method": "POST",
+    "path": "/login",
+    "status": 401,
+    "test": "test_legacy_md5_upgraded_only_after_verification_and_not_serialized"
+  },
+  {
+    "method": "POST",
+    "path": "/login",
+    "status": 200,
+    "test": "test_legacy_md5_upgraded_only_after_verification_and_not_serialized"
+  },
+  {
+    "method": "GET",
+    "path": "/users/2",
+    "status": 200,
+    "test": "test_legacy_md5_upgraded_only_after_verification_and_not_serialized"
+  },
+  {
+    "method": "POST",
+    "path": "/users",
+    "status": 201,
+    "test": "test_legacy_md5_upgraded_only_after_verification_and_not_serialized"
+  },
+  {
+    "method": "POST",
+    "path": "/login",
+    "status": 200,
+    "test": "test_legacy_md5_upgraded_only_after_verification_and_not_serialized"
+  },
+  {
+    "method": "POST",
+    "path": "/login",
+    "status": 401,
+    "test": "test_legacy_md5_upgraded_only_after_verification_and_not_serialized"
+  },
+  {
+    "method": "GET",
+    "path": "/tasks/1",
+    "status": 200,
+    "test": "test_owner_permissions_and_scoped_stats"
+  },
+  {
+    "method": "POST",
+    "path": "/tasks",
+    "status": 201,
+    "test": "test_owner_permissions_and_scoped_stats"
+  },
+  {
+    "method": "GET",
+    "path": "/tasks/2",
+    "status": 403,
+    "test": "test_owner_permissions_and_scoped_stats"
+  },
+  {
+    "method": "PUT",
+    "path": "/tasks/2",
+    "status": 403,
+    "test": "test_owner_permissions_and_scoped_stats"
+  },
+  {
+    "method": "DELETE",
+    "path": "/tasks/2",
+    "status": 403,
+    "test": "test_owner_permissions_and_scoped_stats"
+  },
+  {
+    "method": "GET",
+    "path": "/tasks",
+    "status": 200,
+    "test": "test_owner_permissions_and_scoped_stats"
+  },
+  {
+    "method": "GET",
+    "path": "/tasks/stats",
+    "status": 200,
+    "test": "test_owner_permissions_and_scoped_stats"
+  },
+  {
+    "method": "POST",
+    "path": "/tasks",
+    "status": 403,
+    "test": "test_owner_permissions_and_scoped_stats"
+  },
+  {
+    "method": "GET",
+    "path": "/reports/user/1",
+    "status": 403,
+    "test": "test_owner_permissions_and_scoped_stats"
+  },
+  {
+    "method": "GET",
+    "path": "/users/1",
+    "status": 403,
+    "test": "test_owner_permissions_and_scoped_stats"
+  },
+  {
+    "method": "POST",
+    "path": "/categories",
+    "status": 403,
+    "test": "test_owner_permissions_and_scoped_stats"
+  },
+  {
+    "method": "GET",
+    "path": "/tasks",
+    "status": 200,
+    "test": "test_query_counts_constant_for_distinct_related_users"
+  },
+  {
+    "method": "GET",
+    "path": "/users",
+    "status": 200,
+    "test": "test_query_counts_constant_for_distinct_related_users"
+  },
+  {
+    "method": "GET",
+    "path": "/categories",
+    "status": 200,
+    "test": "test_query_counts_constant_for_distinct_related_users"
+  },
+  {
+    "method": "GET",
+    "path": "/reports/summary",
+    "status": 200,
+    "test": "test_query_counts_constant_for_distinct_related_users"
+  },
+  {
+    "method": "GET",
+    "path": "/tasks",
+    "status": 200,
+    "test": "test_query_counts_constant_for_distinct_related_users"
+  },
+  {
+    "method": "GET",
+    "path": "/users",
+    "status": 200,
+    "test": "test_query_counts_constant_for_distinct_related_users"
+  },
+  {
+    "method": "GET",
+    "path": "/categories",
+    "status": 200,
+    "test": "test_query_counts_constant_for_distinct_related_users"
+  },
+  {
+    "method": "GET",
+    "path": "/reports/summary",
+    "status": 200,
+    "test": "test_query_counts_constant_for_distinct_related_users"
+  },
+  {
+    "method": "GET",
+    "path": "/reports/summary",
+    "status": 200,
+    "test": "test_reports_categories_and_overdue_consistency"
+  },
+  {
+    "method": "GET",
+    "path": "/categories",
+    "status": 200,
+    "test": "test_reports_categories_and_overdue_consistency"
+  },
+  {
+    "method": "GET",
+    "path": "/reports/user/2",
+    "status": 200,
+    "test": "test_reports_categories_and_overdue_consistency"
+  },
+  {
+    "method": "GET",
+    "path": "/tasks/1",
+    "status": 200,
+    "test": "test_reports_categories_and_overdue_consistency"
+  },
+  {
+    "method": "PUT",
+    "path": "/tasks/1",
+    "status": 200,
+    "test": "test_reports_categories_and_overdue_consistency"
+  },
+  {
+    "method": "GET",
+    "path": "/tasks/stats",
+    "status": 200,
+    "test": "test_reports_categories_and_overdue_consistency"
+  },
+  {
+    "method": "DELETE",
+    "path": "/categories/1",
+    "status": 200,
+    "test": "test_reports_categories_and_overdue_consistency"
+  },
+  {
+    "method": "GET",
+    "path": "/tasks/1",
+    "status": 200,
+    "test": "test_reports_categories_and_overdue_consistency"
+  }
+]

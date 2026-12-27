@@ -1,0 +1,710 @@
+[
+  {
+    "method": "POST",
+    "path": "/login",
+    "status": 200,
+    "test": "test_admin_cli_normalizes_email"
+  },
+  {
+    "method": "GET",
+    "path": "/",
+    "status": 200,
+    "test": "test_all_19_original_method_path_contracts"
+  },
+  {
+    "method": "GET",
+    "path": "/health",
+    "status": 200,
+    "test": "test_all_19_original_method_path_contracts"
+  },
+  {
+    "method": "GET",
+    "path": "/produtos",
+    "status": 200,
+    "test": "test_all_19_original_method_path_contracts"
+  },
+  {
+    "method": "GET",
+    "path": "/produtos/busca?q=produto",
+    "status": 200,
+    "test": "test_all_19_original_method_path_contracts"
+  },
+  {
+    "method": "GET",
+    "path": "/usuarios",
+    "status": 200,
+    "test": "test_all_19_original_method_path_contracts"
+  },
+  {
+    "method": "GET",
+    "path": "/pedidos",
+    "status": 200,
+    "test": "test_all_19_original_method_path_contracts"
+  },
+  {
+    "method": "GET",
+    "path": "/pedidos/usuario/1",
+    "status": 200,
+    "test": "test_all_19_original_method_path_contracts"
+  },
+  {
+    "method": "GET",
+    "path": "/relatorios/vendas",
+    "status": 200,
+    "test": "test_all_19_original_method_path_contracts"
+  },
+  {
+    "method": "POST",
+    "path": "/produtos",
+    "status": 201,
+    "test": "test_all_19_original_method_path_contracts"
+  },
+  {
+    "method": "GET",
+    "path": "/produtos/1",
+    "status": 200,
+    "test": "test_all_19_original_method_path_contracts"
+  },
+  {
+    "method": "PUT",
+    "path": "/produtos/1",
+    "status": 200,
+    "test": "test_all_19_original_method_path_contracts"
+  },
+  {
+    "method": "POST",
+    "path": "/usuarios",
+    "status": 201,
+    "test": "test_all_19_original_method_path_contracts"
+  },
+  {
+    "method": "GET",
+    "path": "/usuarios/2",
+    "status": 200,
+    "test": "test_all_19_original_method_path_contracts"
+  },
+  {
+    "method": "POST",
+    "path": "/login",
+    "status": 200,
+    "test": "test_all_19_original_method_path_contracts"
+  },
+  {
+    "method": "POST",
+    "path": "/pedidos",
+    "status": 201,
+    "test": "test_all_19_original_method_path_contracts"
+  },
+  {
+    "method": "PUT",
+    "path": "/pedidos/1/status",
+    "status": 200,
+    "test": "test_all_19_original_method_path_contracts"
+  },
+  {
+    "method": "GET",
+    "path": "/relatorios/vendas",
+    "status": 200,
+    "test": "test_all_19_original_method_path_contracts"
+  },
+  {
+    "method": "POST",
+    "path": "/produtos",
+    "status": 201,
+    "test": "test_all_19_original_method_path_contracts"
+  },
+  {
+    "method": "DELETE",
+    "path": "/produtos/2",
+    "status": 200,
+    "test": "test_all_19_original_method_path_contracts"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/query",
+    "status": 403,
+    "test": "test_all_19_original_method_path_contracts"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/reset-db",
+    "status": 200,
+    "test": "test_all_19_original_method_path_contracts"
+  },
+  {
+    "method": "GET",
+    "path": "/health",
+    "status": 200,
+    "test": "test_all_19_original_method_path_contracts"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/reset-db",
+    "status": 401,
+    "test": "test_authentication_permissions_tamper_and_expiry"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/reset-db",
+    "status": 401,
+    "test": "test_authentication_permissions_tamper_and_expiry"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/reset-db",
+    "status": 403,
+    "test": "test_authentication_permissions_tamper_and_expiry"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/reset-db",
+    "status": 401,
+    "test": "test_authentication_permissions_tamper_and_expiry"
+  },
+  {
+    "method": "POST",
+    "path": "/produtos",
+    "status": 201,
+    "test": "test_concurrent_orders_do_not_oversell"
+  },
+  {
+    "method": "GET",
+    "path": "/produtos/1",
+    "status": 200,
+    "test": "test_concurrent_orders_do_not_oversell"
+  },
+  {
+    "method": "GET",
+    "path": "/usuarios",
+    "status": 401,
+    "test": "test_customer_cannot_act_as_another_customer_or_admin"
+  },
+  {
+    "method": "POST",
+    "path": "/produtos",
+    "status": 401,
+    "test": "test_customer_cannot_act_as_another_customer_or_admin"
+  },
+  {
+    "method": "POST",
+    "path": "/usuarios",
+    "status": 201,
+    "test": "test_customer_cannot_act_as_another_customer_or_admin"
+  },
+  {
+    "method": "POST",
+    "path": "/login",
+    "status": 200,
+    "test": "test_customer_cannot_act_as_another_customer_or_admin"
+  },
+  {
+    "method": "GET",
+    "path": "/usuarios/2",
+    "status": 200,
+    "test": "test_customer_cannot_act_as_another_customer_or_admin"
+  },
+  {
+    "method": "GET",
+    "path": "/usuarios/1",
+    "status": 403,
+    "test": "test_customer_cannot_act_as_another_customer_or_admin"
+  },
+  {
+    "method": "POST",
+    "path": "/produtos",
+    "status": 403,
+    "test": "test_customer_cannot_act_as_another_customer_or_admin"
+  },
+  {
+    "method": "GET",
+    "path": "/relatorios/vendas",
+    "status": 403,
+    "test": "test_customer_cannot_act_as_another_customer_or_admin"
+  },
+  {
+    "method": "GET",
+    "path": "/pedidos/usuario/1",
+    "status": 403,
+    "test": "test_customer_cannot_act_as_another_customer_or_admin"
+  },
+  {
+    "method": "POST",
+    "path": "/pedidos",
+    "status": 403,
+    "test": "test_customer_cannot_act_as_another_customer_or_admin"
+  },
+  {
+    "method": "PUT",
+    "path": "/pedidos/1/status",
+    "status": 403,
+    "test": "test_customer_cannot_act_as_another_customer_or_admin"
+  },
+  {
+    "method": "POST",
+    "path": "/produtos",
+    "status": 201,
+    "test": "test_failure_after_stock_update_rolls_back_every_write"
+  },
+  {
+    "method": "POST",
+    "path": "/pedidos",
+    "status": 409,
+    "test": "test_failure_after_stock_update_rolls_back_every_write"
+  },
+  {
+    "method": "GET",
+    "path": "/pedidos",
+    "status": 200,
+    "test": "test_failure_after_stock_update_rolls_back_every_write"
+  },
+  {
+    "method": "GET",
+    "path": "/produtos/1",
+    "status": 200,
+    "test": "test_failure_after_stock_update_rolls_back_every_write"
+  },
+  {
+    "method": "POST",
+    "path": "/produtos",
+    "status": 201,
+    "test": "test_order_listing_has_a_consistent_snapshot_during_concurrent_insert"
+  },
+  {
+    "method": "POST",
+    "path": "/pedidos",
+    "status": 201,
+    "test": "test_order_listing_has_a_consistent_snapshot_during_concurrent_insert"
+  },
+  {
+    "method": "GET",
+    "path": "/pedidos",
+    "status": 200,
+    "test": "test_order_listing_has_a_consistent_snapshot_during_concurrent_insert"
+  },
+  {
+    "method": "POST",
+    "path": "/login",
+    "status": 401,
+    "test": "test_plaintext_legacy_credentials_are_upgraded_only_after_valid_login"
+  },
+  {
+    "method": "POST",
+    "path": "/login",
+    "status": 200,
+    "test": "test_plaintext_legacy_credentials_are_upgraded_only_after_valid_login"
+  },
+  {
+    "method": "POST",
+    "path": "/produtos",
+    "status": 201,
+    "test": "test_query_count_is_constant_and_data_survives_app_restart"
+  },
+  {
+    "method": "POST",
+    "path": "/pedidos",
+    "status": 201,
+    "test": "test_query_count_is_constant_and_data_survives_app_restart"
+  },
+  {
+    "method": "POST",
+    "path": "/pedidos",
+    "status": 201,
+    "test": "test_query_count_is_constant_and_data_survives_app_restart"
+  },
+  {
+    "method": "POST",
+    "path": "/pedidos",
+    "status": 201,
+    "test": "test_query_count_is_constant_and_data_survives_app_restart"
+  },
+  {
+    "method": "POST",
+    "path": "/pedidos",
+    "status": 201,
+    "test": "test_query_count_is_constant_and_data_survives_app_restart"
+  },
+  {
+    "method": "POST",
+    "path": "/pedidos",
+    "status": 201,
+    "test": "test_query_count_is_constant_and_data_survives_app_restart"
+  },
+  {
+    "method": "POST",
+    "path": "/pedidos",
+    "status": 201,
+    "test": "test_query_count_is_constant_and_data_survives_app_restart"
+  },
+  {
+    "method": "POST",
+    "path": "/pedidos",
+    "status": 201,
+    "test": "test_query_count_is_constant_and_data_survives_app_restart"
+  },
+  {
+    "method": "POST",
+    "path": "/pedidos",
+    "status": 201,
+    "test": "test_query_count_is_constant_and_data_survives_app_restart"
+  },
+  {
+    "method": "POST",
+    "path": "/pedidos",
+    "status": 201,
+    "test": "test_query_count_is_constant_and_data_survives_app_restart"
+  },
+  {
+    "method": "POST",
+    "path": "/pedidos",
+    "status": 201,
+    "test": "test_query_count_is_constant_and_data_survives_app_restart"
+  },
+  {
+    "method": "POST",
+    "path": "/pedidos",
+    "status": 400,
+    "test": "test_query_count_is_constant_and_data_survives_app_restart"
+  },
+  {
+    "method": "POST",
+    "path": "/pedidos",
+    "status": 400,
+    "test": "test_query_count_is_constant_and_data_survives_app_restart"
+  },
+  {
+    "method": "POST",
+    "path": "/pedidos",
+    "status": 400,
+    "test": "test_query_count_is_constant_and_data_survives_app_restart"
+  },
+  {
+    "method": "POST",
+    "path": "/pedidos",
+    "status": 400,
+    "test": "test_query_count_is_constant_and_data_survives_app_restart"
+  },
+  {
+    "method": "POST",
+    "path": "/pedidos",
+    "status": 400,
+    "test": "test_query_count_is_constant_and_data_survives_app_restart"
+  },
+  {
+    "method": "POST",
+    "path": "/pedidos",
+    "status": 400,
+    "test": "test_query_count_is_constant_and_data_survives_app_restart"
+  },
+  {
+    "method": "POST",
+    "path": "/pedidos",
+    "status": 400,
+    "test": "test_query_count_is_constant_and_data_survives_app_restart"
+  },
+  {
+    "method": "POST",
+    "path": "/pedidos",
+    "status": 400,
+    "test": "test_query_count_is_constant_and_data_survives_app_restart"
+  },
+  {
+    "method": "POST",
+    "path": "/pedidos",
+    "status": 400,
+    "test": "test_query_count_is_constant_and_data_survives_app_restart"
+  },
+  {
+    "method": "POST",
+    "path": "/pedidos",
+    "status": 400,
+    "test": "test_query_count_is_constant_and_data_survives_app_restart"
+  },
+  {
+    "method": "GET",
+    "path": "/relatorios/vendas",
+    "status": 200,
+    "test": "test_sales_discount_keeps_legacy_strict_thresholds"
+  },
+  {
+    "method": "GET",
+    "path": "/relatorios/vendas",
+    "status": 200,
+    "test": "test_sales_discount_keeps_legacy_strict_thresholds"
+  },
+  {
+    "method": "GET",
+    "path": "/relatorios/vendas",
+    "status": 200,
+    "test": "test_sales_discount_keeps_legacy_strict_thresholds"
+  },
+  {
+    "method": "GET",
+    "path": "/relatorios/vendas",
+    "status": 200,
+    "test": "test_sales_discount_keeps_legacy_strict_thresholds"
+  },
+  {
+    "method": "GET",
+    "path": "/relatorios/vendas",
+    "status": 200,
+    "test": "test_sales_discount_keeps_legacy_strict_thresholds"
+  },
+  {
+    "method": "GET",
+    "path": "/relatorios/vendas",
+    "status": 200,
+    "test": "test_sales_discount_keeps_legacy_strict_thresholds"
+  },
+  {
+    "method": "POST",
+    "path": "/produtos",
+    "status": 201,
+    "test": "test_sql_injection_and_passwords_do_not_leak"
+  },
+  {
+    "method": "GET",
+    "path": "/produtos/busca?q=%27%20OR%201=1--",
+    "status": 200,
+    "test": "test_sql_injection_and_passwords_do_not_leak"
+  },
+  {
+    "method": "POST",
+    "path": "/login",
+    "status": 401,
+    "test": "test_sql_injection_and_passwords_do_not_leak"
+  },
+  {
+    "method": "POST",
+    "path": "/login",
+    "status": 401,
+    "test": "test_sql_injection_and_passwords_do_not_leak"
+  },
+  {
+    "method": "GET",
+    "path": "/usuarios",
+    "status": 200,
+    "test": "test_sql_injection_and_passwords_do_not_leak"
+  },
+  {
+    "method": "GET",
+    "path": "/health",
+    "status": 200,
+    "test": "test_sql_injection_and_passwords_do_not_leak"
+  },
+  {
+    "method": "POST",
+    "path": "/usuarios",
+    "status": 201,
+    "test": "test_sql_injection_and_passwords_do_not_leak"
+  },
+  {
+    "method": "POST",
+    "path": "/login",
+    "status": 200,
+    "test": "test_sql_injection_and_passwords_do_not_leak"
+  },
+  {
+    "method": "POST",
+    "path": "/login",
+    "status": 401,
+    "test": "test_sql_injection_and_passwords_do_not_leak"
+  },
+  {
+    "method": "POST",
+    "path": "/produtos",
+    "status": 201,
+    "test": "test_stock_duplicates_cancellation_and_missing_user"
+  },
+  {
+    "method": "POST",
+    "path": "/pedidos",
+    "status": 400,
+    "test": "test_stock_duplicates_cancellation_and_missing_user"
+  },
+  {
+    "method": "POST",
+    "path": "/pedidos",
+    "status": 201,
+    "test": "test_stock_duplicates_cancellation_and_missing_user"
+  },
+  {
+    "method": "GET",
+    "path": "/produtos/1",
+    "status": 200,
+    "test": "test_stock_duplicates_cancellation_and_missing_user"
+  },
+  {
+    "method": "PUT",
+    "path": "/pedidos/1/status",
+    "status": 200,
+    "test": "test_stock_duplicates_cancellation_and_missing_user"
+  },
+  {
+    "method": "PUT",
+    "path": "/pedidos/1/status",
+    "status": 200,
+    "test": "test_stock_duplicates_cancellation_and_missing_user"
+  },
+  {
+    "method": "GET",
+    "path": "/produtos/1",
+    "status": 200,
+    "test": "test_stock_duplicates_cancellation_and_missing_user"
+  },
+  {
+    "method": "PUT",
+    "path": "/pedidos/1/status",
+    "status": 409,
+    "test": "test_stock_duplicates_cancellation_and_missing_user"
+  },
+  {
+    "method": "POST",
+    "path": "/pedidos",
+    "status": 404,
+    "test": "test_stock_duplicates_cancellation_and_missing_user"
+  },
+  {
+    "method": "POST",
+    "path": "/pedidos",
+    "status": 400,
+    "test": "test_stock_duplicates_cancellation_and_missing_user"
+  },
+  {
+    "method": "POST",
+    "path": "/produtos",
+    "status": 201,
+    "test": "test_validation_is_shared_by_create_update_and_filters"
+  },
+  {
+    "method": "POST",
+    "path": "/produtos",
+    "status": 400,
+    "test": "test_validation_is_shared_by_create_update_and_filters"
+  },
+  {
+    "method": "PUT",
+    "path": "/produtos/1",
+    "status": 400,
+    "test": "test_validation_is_shared_by_create_update_and_filters"
+  },
+  {
+    "method": "POST",
+    "path": "/produtos",
+    "status": 400,
+    "test": "test_validation_is_shared_by_create_update_and_filters"
+  },
+  {
+    "method": "PUT",
+    "path": "/produtos/1",
+    "status": 400,
+    "test": "test_validation_is_shared_by_create_update_and_filters"
+  },
+  {
+    "method": "POST",
+    "path": "/produtos",
+    "status": 400,
+    "test": "test_validation_is_shared_by_create_update_and_filters"
+  },
+  {
+    "method": "PUT",
+    "path": "/produtos/1",
+    "status": 400,
+    "test": "test_validation_is_shared_by_create_update_and_filters"
+  },
+  {
+    "method": "POST",
+    "path": "/produtos",
+    "status": 400,
+    "test": "test_validation_is_shared_by_create_update_and_filters"
+  },
+  {
+    "method": "PUT",
+    "path": "/produtos/1",
+    "status": 400,
+    "test": "test_validation_is_shared_by_create_update_and_filters"
+  },
+  {
+    "method": "POST",
+    "path": "/produtos",
+    "status": 400,
+    "test": "test_validation_is_shared_by_create_update_and_filters"
+  },
+  {
+    "method": "PUT",
+    "path": "/produtos/1",
+    "status": 400,
+    "test": "test_validation_is_shared_by_create_update_and_filters"
+  },
+  {
+    "method": "POST",
+    "path": "/produtos",
+    "status": 400,
+    "test": "test_validation_is_shared_by_create_update_and_filters"
+  },
+  {
+    "method": "PUT",
+    "path": "/produtos/1",
+    "status": 400,
+    "test": "test_validation_is_shared_by_create_update_and_filters"
+  },
+  {
+    "method": "POST",
+    "path": "/produtos",
+    "status": 400,
+    "test": "test_validation_is_shared_by_create_update_and_filters"
+  },
+  {
+    "method": "PUT",
+    "path": "/produtos/1",
+    "status": 400,
+    "test": "test_validation_is_shared_by_create_update_and_filters"
+  },
+  {
+    "method": "POST",
+    "path": "/produtos",
+    "status": 400,
+    "test": "test_validation_is_shared_by_create_update_and_filters"
+  },
+  {
+    "method": "POST",
+    "path": "/login",
+    "status": 400,
+    "test": "test_validation_is_shared_by_create_update_and_filters"
+  },
+  {
+    "method": "POST",
+    "path": "/pedidos",
+    "status": 400,
+    "test": "test_validation_is_shared_by_create_update_and_filters"
+  },
+  {
+    "method": "POST",
+    "path": "/usuarios",
+    "status": 400,
+    "test": "test_validation_is_shared_by_create_update_and_filters"
+  },
+  {
+    "method": "GET",
+    "path": "/produtos/busca?preco_min=bad",
+    "status": 400,
+    "test": "test_validation_is_shared_by_create_update_and_filters"
+  },
+  {
+    "method": "GET",
+    "path": "/produtos/busca?preco_min=0",
+    "status": 200,
+    "test": "test_validation_is_shared_by_create_update_and_filters"
+  },
+  {
+    "method": "GET",
+    "path": "/produtos/9999",
+    "status": 404,
+    "test": "test_validation_is_shared_by_create_update_and_filters"
+  },
+  {
+    "method": "POST",
+    "path": "/produtos",
+    "status": 400,
+    "test": "test_validation_is_shared_by_create_update_and_filters"
+  }
+]

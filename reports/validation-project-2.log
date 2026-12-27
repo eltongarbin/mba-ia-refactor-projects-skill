@@ -1,0 +1,26 @@
+$ npm test
+
+> desafio-arquitetura-ia-boilerplate@1.0.0 test
+> node --test tests/*.test.js
+
+✔ all three original routes: checkout, report and deletion preserve useful contracts (189.687675ms)
+✔ admin permissions and existing-user identity are verified (106.278091ms)
+✔ invalid payloads, SQL metacharacters and declined payments are controlled (62.903644ms)
+✔ failure after createUser rolls back every checkout write (51.061329ms)
+✔ failure after enroll rolls back every checkout write (47.516221ms)
+✔ failure after pay rolls back every checkout write (47.287882ms)
+✔ failure after audit rolls back every checkout write (46.793838ms)
+METRIC LMS: 0 -> 20 enrollments, report queries = 1; concurrent transactions PASS
+✔ concurrent checkouts are isolated and report uses one joined query (556.598088ms)
+✔ password hashing has independent salts and rejects legacy pseudo-hashes (116.151011ms)
+✔ entry point import has no listen and required config is enforced (0.595585ms)
+✔ legacy password reset CLI updates a persistent database without printing credentials (192.391582ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1553.089364
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.

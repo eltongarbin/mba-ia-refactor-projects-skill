@@ -1,0 +1,94 @@
+{
+  "project": "ecommerce-api-legacy",
+  "source_files": 3,
+  "physical_lines": 180,
+  "languages": {
+    "JavaScript": 3
+  },
+  "framework_evidence": [
+    {
+      "framework": "express",
+      "file": "src/app.js",
+      "line": 1
+    }
+  ],
+  "declared_dependencies": {
+    "express": "^4.18.2",
+    "sqlite3": "^5.1.6"
+  },
+  "locked_dependencies": {
+    "express": "4.22.1",
+    "sqlite3": "5.1.7"
+  },
+  "installed_versions": "NOT_EXECUTED",
+  "tables": [
+    "audit_logs",
+    "courses",
+    "enrollments",
+    "payments",
+    "users"
+  ],
+  "files": [
+    {
+      "path": "src/AppManager.js",
+      "language": "JavaScript",
+      "lines": 141
+    },
+    {
+      "path": "src/app.js",
+      "language": "JavaScript",
+      "lines": 14
+    },
+    {
+      "path": "src/utils.js",
+      "language": "JavaScript",
+      "lines": 25
+    }
+  ],
+  "route_candidates": [
+    {
+      "file": "src/AppManager.js",
+      "line": 28,
+      "path": "/api/checkout",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "src/AppManager.js",
+      "line": 80,
+      "path": "/api/admin/financial-report",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "src/AppManager.js",
+      "line": 131,
+      "path": "/api/users/:id",
+      "methods": [
+        "DELETE"
+      ]
+    }
+  ],
+  "syntax_errors": [],
+  "limits": [
+    "Heuristic inventory; manual semantic analysis required",
+    "Routes may miss prefixes, dynamic registration and other frameworks",
+    "No application code imported or executed"
+  ],
+  "excluded_directories": [
+    ".agents",
+    ".claude",
+    ".git",
+    ".venv",
+    "__pycache__",
+    "build",
+    "coverage",
+    "dist",
+    "instance",
+    "node_modules",
+    "vendor",
+    "venv"
+  ]
+}

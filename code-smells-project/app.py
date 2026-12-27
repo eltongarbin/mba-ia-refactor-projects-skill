@@ -1,61 +1,28 @@
-"""Flask application factory and process entry point."""
-
+"""Composition root. Importing this module never starts a server."""
 import os
-
-from flask import Flask, jsonify
+from flask import Flask
 from flask_cors import CORS
-from werkzeug.exceptions import HTTPException
+from store.config import settings
+from store.database import init_db, close_db, register_commands
+from store.errors import register_errors
+from store.routes import api
 
-import database
-from routes import api
 
-
-def create_app(config=None):
+def create_app(overrides=None):
     app = Flask(__name__)
-    app.config.from_mapping(
-        DATABASE=os.environ.get(
-            "DATABASE_PATH", os.path.join(os.path.dirname(__file__), "loja.db")
-        ),
-        DATABASE_URI=False,
-        DATABASE_TIMEOUT=5.0,
-        AUTH_TOKEN_TTL_SECONDS=3600,
-        SECRET_KEY=os.environ.get("FLASK_SECRET_KEY"),
-        DEBUG=os.environ.get("FLASK_DEBUG", "").lower() in ("1", "true"),
-        INITIALIZE_DATABASE=False,
-    )
-    if config:
-        app.config.update(config)
-
-    CORS(app)
-    database.init_app(app)
+    app.config.update(settings())
+    app.config.update(overrides or {})
+    if not app.config.get('SECRET_KEY'):
+        raise RuntimeError('Configure SECRET_KEY')
+    CORS(app, origins=app.config['CORS_ORIGINS'])
     app.register_blueprint(api)
-
-    @app.errorhandler(Exception)
-    def handle_unexpected_error(error):
-        if isinstance(error, HTTPException):
-            return error
-        app.logger.exception("Unhandled API request error")
-        return jsonify({"erro": "Erro interno do servidor"}), 500
-
-    if app.config["INITIALIZE_DATABASE"]:
-        with app.app_context():
-            database.init_db()
-
-    @app.cli.command("init-db")
-    def initialize_database():
-        """Create missing tables in the explicitly configured database."""
-        with app.app_context():
-            database.init_db()
-        print("Database schema initialized")
-
+    app.teardown_appcontext(close_db)
+    register_errors(app)
+    register_commands(app)
+    with app.app_context():
+        init_db()
     return app
 
 
-if __name__ == "__main__":
-    application = create_app()
-    print("API da Loja disponível em http://127.0.0.1:5000")
-    application.run(
-        host="127.0.0.1",
-        port=int(os.environ.get("PORT", "5000")),
-        debug=application.config["DEBUG"],
-    )
+if __name__ == '__main__':
+    create_app().run(host=os.getenv('HOST', '127.0.0.1'), port=int(os.getenv('PORT', '5000')))

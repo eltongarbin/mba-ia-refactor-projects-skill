@@ -1,0 +1,647 @@
+{
+  "project": "task-manager-api",
+  "source_files": 36,
+  "physical_lines": 952,
+  "languages": {
+    "Python": 36
+  },
+  "framework_evidence": [
+    {
+      "framework": "flask",
+      "file": "app.py",
+      "line": 3
+    },
+    {
+      "framework": "flask",
+      "file": "auth.py",
+      "line": 2
+    },
+    {
+      "framework": "flask",
+      "file": "controllers/common.py",
+      "line": 1
+    },
+    {
+      "framework": "flask",
+      "file": "controllers/report_controller.py",
+      "line": 1
+    },
+    {
+      "framework": "flask",
+      "file": "controllers/task_controller.py",
+      "line": 1
+    },
+    {
+      "framework": "flask",
+      "file": "controllers/user_controller.py",
+      "line": 1
+    },
+    {
+      "framework": "flask",
+      "file": "routes/report_routes.py",
+      "line": 1
+    },
+    {
+      "framework": "flask",
+      "file": "routes/task_routes.py",
+      "line": 1
+    },
+    {
+      "framework": "flask",
+      "file": "routes/user_routes.py",
+      "line": 1
+    }
+  ],
+  "declared_dependencies": {
+    "flask": "==3.0.0",
+    "flask-sqlalchemy": "==3.1.1",
+    "flask-cors": "==4.0.0"
+  },
+  "locked_dependencies": {},
+  "installed_versions": "NOT_EXECUTED",
+  "tables": [
+    "categories",
+    "tasks",
+    "users"
+  ],
+  "files": [
+    {
+      "path": "app.py",
+      "language": "Python",
+      "lines": 30
+    },
+    {
+      "path": "auth.py",
+      "language": "Python",
+      "lines": 43
+    },
+    {
+      "path": "config.py",
+      "language": "Python",
+      "lines": 10
+    },
+    {
+      "path": "controllers/__init__.py",
+      "language": "Python",
+      "lines": 0
+    },
+    {
+      "path": "controllers/common.py",
+      "language": "Python",
+      "lines": 8
+    },
+    {
+      "path": "controllers/report_controller.py",
+      "language": "Python",
+      "lines": 14
+    },
+    {
+      "path": "controllers/task_controller.py",
+      "language": "Python",
+      "lines": 15
+    },
+    {
+      "path": "controllers/user_controller.py",
+      "language": "Python",
+      "lines": 21
+    },
+    {
+      "path": "database.py",
+      "language": "Python",
+      "lines": 12
+    },
+    {
+      "path": "errors.py",
+      "language": "Python",
+      "lines": 23
+    },
+    {
+      "path": "models/__init__.py",
+      "language": "Python",
+      "lines": 3
+    },
+    {
+      "path": "models/category.py",
+      "language": "Python",
+      "lines": 15
+    },
+    {
+      "path": "models/task.py",
+      "language": "Python",
+      "lines": 32
+    },
+    {
+      "path": "models/user.py",
+      "language": "Python",
+      "lines": 36
+    },
+    {
+      "path": "repositories/__init__.py",
+      "language": "Python",
+      "lines": 0
+    },
+    {
+      "path": "repositories/reports.py",
+      "language": "Python",
+      "lines": 19
+    },
+    {
+      "path": "repositories/tasks.py",
+      "language": "Python",
+      "lines": 28
+    },
+    {
+      "path": "repositories/users.py",
+      "language": "Python",
+      "lines": 17
+    },
+    {
+      "path": "routes/__init__.py",
+      "language": "Python",
+      "lines": 12
+    },
+    {
+      "path": "routes/report_routes.py",
+      "language": "Python",
+      "lines": 11
+    },
+    {
+      "path": "routes/task_routes.py",
+      "language": "Python",
+      "lines": 12
+    },
+    {
+      "path": "routes/user_routes.py",
+      "language": "Python",
+      "lines": 12
+    },
+    {
+      "path": "seed.py",
+      "language": "Python",
+      "lines": 25
+    },
+    {
+      "path": "services/__init__.py",
+      "language": "Python",
+      "lines": 1
+    },
+    {
+      "path": "services/notification_service.py",
+      "language": "Python",
+      "lines": 10
+    },
+    {
+      "path": "services/report_service.py",
+      "language": "Python",
+      "lines": 64
+    },
+    {
+      "path": "services/task_service.py",
+      "language": "Python",
+      "lines": 57
+    },
+    {
+      "path": "services/user_service.py",
+      "language": "Python",
+      "lines": 85
+    },
+    {
+      "path": "tests/__init__.py",
+      "language": "Python",
+      "lines": 0
+    },
+    {
+      "path": "tests/http_support.py",
+      "language": "Python",
+      "lines": 53
+    },
+    {
+      "path": "tests/test_api.py",
+      "language": "Python",
+      "lines": 169
+    },
+    {
+      "path": "utils/__init__.py",
+      "language": "Python",
+      "lines": 1
+    },
+    {
+      "path": "utils/helpers.py",
+      "language": "Python",
+      "lines": 19
+    },
+    {
+      "path": "validation.py",
+      "language": "Python",
+      "lines": 82
+    },
+    {
+      "path": "views/__init__.py",
+      "language": "Python",
+      "lines": 0
+    },
+    {
+      "path": "views/serializers.py",
+      "language": "Python",
+      "lines": 13
+    }
+  ],
+  "route_candidates": [
+    {
+      "file": "routes/__init__.py",
+      "line": 11,
+      "path": "/",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "routes/__init__.py",
+      "line": 12,
+      "path": "/health",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "routes/report_routes.py",
+      "line": 6,
+      "path": "/reports/summary",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "routes/report_routes.py",
+      "line": 7,
+      "path": "/reports/user/<int:user_id>",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "routes/report_routes.py",
+      "line": 8,
+      "path": "/categories",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "routes/report_routes.py",
+      "line": 9,
+      "path": "/categories",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "routes/report_routes.py",
+      "line": 10,
+      "path": "/categories/<int:cat_id>",
+      "methods": [
+        "PUT"
+      ]
+    },
+    {
+      "file": "routes/report_routes.py",
+      "line": 11,
+      "path": "/categories/<int:cat_id>",
+      "methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "file": "routes/task_routes.py",
+      "line": 6,
+      "path": "/tasks",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "routes/task_routes.py",
+      "line": 7,
+      "path": "/tasks/<int:task_id>",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "routes/task_routes.py",
+      "line": 8,
+      "path": "/tasks",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "routes/task_routes.py",
+      "line": 9,
+      "path": "/tasks/<int:task_id>",
+      "methods": [
+        "PUT"
+      ]
+    },
+    {
+      "file": "routes/task_routes.py",
+      "line": 10,
+      "path": "/tasks/<int:task_id>",
+      "methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "file": "routes/task_routes.py",
+      "line": 11,
+      "path": "/tasks/search",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "routes/task_routes.py",
+      "line": 12,
+      "path": "/tasks/stats",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "routes/user_routes.py",
+      "line": 6,
+      "path": "/users",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "routes/user_routes.py",
+      "line": 7,
+      "path": "/users/<int:user_id>",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "routes/user_routes.py",
+      "line": 8,
+      "path": "/users",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "routes/user_routes.py",
+      "line": 9,
+      "path": "/users/<int:user_id>",
+      "methods": [
+        "PUT"
+      ]
+    },
+    {
+      "file": "routes/user_routes.py",
+      "line": 10,
+      "path": "/users/<int:user_id>",
+      "methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "file": "routes/user_routes.py",
+      "line": 11,
+      "path": "/users/<int:user_id>/tasks",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "routes/user_routes.py",
+      "line": 12,
+      "path": "/login",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 48,
+      "path": "/tasks",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 53,
+      "path": "/users",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 56,
+      "path": "/login",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 59,
+      "path": "/categories",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 77,
+      "path": "/tasks",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 94,
+      "path": "/login",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 120,
+      "path": "/reports/summary",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 65,
+      "path": "/tasks",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 71,
+      "path": "/users",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 73,
+      "path": "/tasks",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 83,
+      "path": "/tasks",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 86,
+      "path": "/categories",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 92,
+      "path": "/login",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 101,
+      "path": "/users",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 102,
+      "path": "/login",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 103,
+      "path": "/login",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 113,
+      "path": "/tasks/9999",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 115,
+      "path": "/categories",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 116,
+      "path": "/users",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 117,
+      "path": "/tasks",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 67,
+      "path": "/tasks",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 81,
+      "path": "/tasks",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 82,
+      "path": "/tasks/stats",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 127,
+      "path": "/tasks/stats",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "file": "tests/test_api.py",
+      "line": 123,
+      "path": "/categories",
+      "methods": [
+        "GET"
+      ]
+    }
+  ],
+  "syntax_errors": [],
+  "limits": [
+    "Heuristic inventory; manual semantic analysis required",
+    "Routes may miss prefixes, dynamic registration and other frameworks",
+    "No application code imported or executed"
+  ],
+  "excluded_directories": [
+    ".agents",
+    ".claude",
+    ".git",
+    ".venv",
+    "__pycache__",
+    "build",
+    "coverage",
+    "dist",
+    "instance",
+    "node_modules",
+    "vendor",
+    "venv"
+  ]
+}

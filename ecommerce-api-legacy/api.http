@@ -1,74 +1,34 @@
 @baseUrl = http://localhost:3000
-@verificationToken = cole_o_token_recebido_pelo_provedor_de_email
-@accessToken = cole_o_access_token_de_uma_conta_user_ou_admin
-@successCheckoutKey = exemplo-checkout-sucesso-001
-@declinedCheckoutKey = exemplo-checkout-recusado-001
-@attemptId = cole_attempt_id_de_uma_resposta_202
+@adminToken = REPLACE_WITH_LOCAL_ADMIN_TOKEN
 
-### Health público
-GET {{baseUrl}}/api/health
-
-### Solicitar cadastro de conta comum (resposta genérica 202; não concede token)
-POST {{baseUrl}}/api/register
-Content-Type: application/json
-
-{
-  "name": "Guilherme",
-  "email": "gui@fullcycle.com.br",
-  "password": "senha-forte-de-exemplo"
-}
-
-### Confirmar e-mail - use o token entregue pelo adaptador de e-mail
-POST {{baseUrl}}/api/verify-email
-Content-Type: application/json
-
-{
-  "token": "{{verificationToken}}"
-}
-
-### Login após confirmação - copie access_token da resposta para @accessToken
-POST {{baseUrl}}/api/login
-Content-Type: application/json
-
-{
-  "email": "gui@fullcycle.com.br",
-  "password": "senha-forte-de-exemplo"
-}
-
-### Checkout - sucesso (PAYMENT_MODE=demo requer secret; use dados fictícios)
+### Checkout - sucesso
 POST {{baseUrl}}/api/checkout
-Authorization: Bearer {{accessToken}}
-Idempotency-Key: {{successCheckoutKey}}
 Content-Type: application/json
 
 {
-  "course_id": 2,
+  "usr": "Guilherme",
+  "eml": "gui@fullcycle.com.br",
+  "pwd": "senhaforte",
+  "c_id": 2,
   "card": "4111222233334444"
 }
 
-### Checkout - pagamento recusado (PAYMENT_MODE=demo requer secret; use dados fictícios)
+### Checkout - pagamento recusado
 POST {{baseUrl}}/api/checkout
-Authorization: Bearer {{accessToken}}
-Idempotency-Key: {{declinedCheckoutKey}}
 Content-Type: application/json
 
 {
-  "course_id": 1,
+  "usr": "João",
+  "eml": "joao@teste.com",
+  "pwd": "123",
+  "c_id": 1,
   "card": "5111222233334444"
 }
 
-### Consultar tentativa de checkout em processamento (copie attempt_id da resposta 202)
-GET {{baseUrl}}/api/checkout/attempts/{{attemptId}}
-Authorization: Bearer {{accessToken}}
-
-### Relatório financeiro - requer token de uma conta admin provisionada operacionalmente
+### Relatório financeiro administrativo
 GET {{baseUrl}}/api/admin/financial-report
-Authorization: Bearer {{accessToken}}
+Authorization: Bearer {{adminToken}}
 
-### Logout - revoga o token apresentado
-POST {{baseUrl}}/api/logout
-Authorization: Bearer {{accessToken}}
-
-### Exclusão de usuário desativada - requer autenticação e retorna 410
+### Deletar usuário
 DELETE {{baseUrl}}/api/users/1
-Authorization: Bearer {{accessToken}}
+Authorization: Bearer {{adminToken}}

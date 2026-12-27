@@ -1,199 +1,260 @@
-# Refactoring playbook: before/after patterns
+# Playbook de refatoração
 
-Examples are illustrative, not drop-in patches. Adapt types, framework APIs, transaction semantics, and error contracts to the target project's declared versions. At least one complete test should cover each behavior changed.
+Exemplos são recortes didáticos. Adaptar imports, erros, lifecycle e contratos ao
+projeto. Ler todas as referências antes de aplicar; executar só após aprovação.
 
-## 1. Parameterized SQL
+## T01 — Parametrizar SQL (AP01)
 
-**Before**
+Antes (Python):
 ```python
-cursor.execute("SELECT * FROM products WHERE id = " + str(product_id))
+cursor.execute("SELECT * FROM users WHERE email = '" + email + "'")
 ```
-**After**
+Depois:
 ```python
-cursor.execute("SELECT id, name, price FROM products WHERE id = ?", (product_id,))
+cursor.execute("SELECT * FROM users WHERE email = ?", (email,))
 ```
-Use the driver's placeholder syntax and select only required fields.
+Node/sqlite3: `await repo.get('SELECT * FROM users WHERE email = ?', [email])`.
+Allowlist para nomes de tabela/coluna; placeholders não parametrizam identifiers.
+Testar apóstrofos e tentativa de injection, inclusive filtros e login.
 
-## 2. Move domain orchestration out of a route
+## T02 — Extrair segredos/configuração (AP02)
 
-**Before**
-```python
-@app.post("/orders")
-def create_order():
-    payload = request.get_json()
-    order = Order(user_id=payload["user_id"])
-    db.session.add(order)
-    db.session.commit()
-    return jsonify(order.to_dict()), 201
-```
-**After**
-```python
-@orders_bp.post("/orders")
-def create_order():
-    payload = validate_order_payload(request.get_json())
-    order = order_service.create(payload)
-    return jsonify(order_view(order)), 201
-
-# order_service.create enforces domain invariants and calls the repository/model.
-```
-
-## 3. Use a repository/model instead of route-level SQL
-
-**Before**
+Antes:
 ```javascript
-router.get('/users/:id', (req, res) => {
-  db.get('SELECT * FROM users WHERE id = ?', [req.params.id], (err, row) => {
-    if (err) return res.status(500).json({ error: 'failed' });
-    res.json(row);
-  });
+const config = { paymentGatewayKey: 'literal-secret', port: 3000 };
+console.log(config.paymentGatewayKey);
+```
+Depois:
+```javascript
+const config = { paymentGatewayKey: process.env.PAYMENT_GATEWAY_KEY,
+  port: Number(process.env.PORT || 3000) };
+if (!config.paymentGatewayKey) throw new Error('PAYMENT_GATEWAY_KEY obrigatória');
+```
+Não logar a chave. Se simulador não precisa de chave, remover esse requisito.
+Python: `os.environ['SECRET_KEY']`, sem fallback público. Validar porta e ambiente.
+
+## T03 — Extrair caso de uso e MVC (AP03/AP08)
+
+Antes:
+```javascript
+app.post('/checkout', (req, res) => {
+  db.run('INSERT INTO enrollments ...');
+  res.json({ status: 'ok' });
 });
 ```
-**After**
+Depois (compor dependencies na factory):
 ```javascript
-router.get('/users/:id', userController.getById);
-// controller: const user = await userService.getById(req.params.id)
-// repository: getById(id) performs the parameterized query and maps storage errors.
+function controller(checkout) {
+  return async (req, res, next) => {
+    try { res.json(await checkout.execute(req.body)); }
+    catch (error) { next(error); }
+  };
+}
+router.post('/checkout', controller(checkoutService));
 ```
+Serviço recebe repositório/gateway; repositório encapsula SQL. No Flask usar
+blueprint → controller → serviço, com DTO sem campos de senha.
 
-## 4. Make a multi-write use case atomic
+## T04 — Hash seguro e DTO público (AP04)
 
-**Before**
-```python
-db.session.add(order)
-db.session.commit()
-db.session.add(payment)
-db.session.commit()
-```
-**After**
-```python
-try:
-    with db.session.begin():
-        order = orders.add(order_data)
-        payments.add(payment_data(order))
-except PersistenceError:
-    # Transaction rolled back; map to the established error contract.
-    raise CheckoutFailed()
-```
-Use the framework/driver's supported transaction API; never commit partial steps.
-
-## 5. Exclude credentials from serialization
-
-**Before**
-```python
-def to_dict(self):
-    return {"id": self.id, "email": self.email, "password": self.password}
-```
-**After**
-```python
-def to_public_dict(self):
-    return {"id": self.id, "email": self.email}
-```
-Keep password/hash access internal and use a dedicated response schema.
-
-## 6. Replace plain/fast password hashing with a password KDF
-
-**Before**
+Antes:
 ```python
 self.password = hashlib.md5(password.encode()).hexdigest()
+return {'id': self.id, 'password': self.password}
 ```
-**After**
+Depois (Werkzeug):
 ```python
 from werkzeug.security import generate_password_hash, check_password_hash
-self.password_hash = generate_password_hash(password)
-# login: check_password_hash(user.password_hash, submitted_password)
+self.password = generate_password_hash(password)
+# login: check_password_hash(self.password, supplied_password)
+return {'id': self.id, 'name': self.name, 'email': self.email}
 ```
-Use an implementation appropriate to the framework and dependency versions. Plan a migration for existing hashes; do not silently invalidate accounts or log credentials.
+Node: scrypt assíncrono com salt aleatório e timingSafeEqual na verificação,
+ou biblioteca adequada. Testar salts distintos, senha errada e campos omitidos.
+Hash legado: reset explícito ou verificação transitória + rehash no login;
+nunca comparar MD5 com scrypt diretamente nem imprimir credenciais antigas.
 
-**Password policy:** Require a minimum of 12 characters for every new password and password change, using the same validation rule across registration and account-update flows. Do not apply the new-password minimum to login or to transparent rehashing of a successfully verified legacy password. Add boundary tests that reject values below 12 and accept a value of 12. Never log or return passwords or password hashes; migrate existing hashes explicitly and non-destructively.
+## T05 — Autorizar operações privilegiadas (AP05)
 
-## 7. Replace query-per-row enrichment with a bounded join/eager load
+Antes:
+```python
+@app.post('/admin/query')
+def query():
+    return run_sql(request.json['sql'])
+```
+Depois:
+```python
+@admin_bp.post('/admin/query')
+@require_admin
+def query():
+    return {'erro': 'SQL arbitrário desabilitado'}, 403
+```
+Decorator precisa verificar identidade autenticada e papel no servidor, não
+um header role fornecido pelo cliente. Login usa token assinado/expirável ou
+sessão verificada, jamais `fake-token-id`. Proibir autoatribuição de admin.
+Testar anônimo, usuário comum, token adulterado/expirado e admin real.
 
-**Before**
+## T06 — Transação atômica (AP06)
+
+Antes:
+```python
+create_order(); db.commit()
+decrease_stock(); db.commit()
+```
+Depois (sqlite3, sem transação ativa):
+```python
+try:
+    db.execute('BEGIN IMMEDIATE')
+    order_id = insert_order(db, items)
+    reserve_stock_conditionally(db, items)  # update ... where estoque >= ?
+    db.commit()
+except Exception:
+    db.rollback()
+    raise
+```
+Agrupar itens duplicados, validar quantidade positiva e usuário existente.
+Na conexão compartilhada Node, enfileirar unidades de trabalho inteiras ou
+usar conexão por transação: BEGIN/COMMIT isolados não impedem interleaving.
+Injetar falha após matrícula/itens e provar que nenhuma escrita parcial ficou.
+
+## T07 — Lifecycle e injeção (AP07)
+
+Antes:
+```python
+connection = sqlite3.connect('store.db', check_same_thread=False)
+def controller():
+    return connection.execute('SELECT 1').fetchone()
+```
+Depois (Flask, importar g/current_app/sqlite3):
+```python
+def get_db():
+    if 'db' not in g:
+        g.db = sqlite3.connect(current_app.config['DATABASE'])
+    return g.db
+
+def close_db(error=None):
+    connection = g.pop('db', None)
+    if connection is not None:
+        connection.close()
+# app.teardown_appcontext(close_db)
+```
+Service pode receber `get_db` como factory; não importar Flask no domínio.
+Remover cache inútil ou encapsular com limite e TTL; testar isolamento de apps.
+
+## T08 — Eliminar N+1 (AP09)
+
+Antes:
 ```python
 for task in Task.query.all():
-    task_data["user_name"] = User.query.get(task.user_id).name
+    user = User.query.get(task.user_id)
 ```
-**After**
+Depois (SQLAlchemy 2):
 ```python
-page = (Task.query.options(joinedload(Task.user))
-        .order_by(Task.id).paginate(page=page_number, per_page=page_size))
-for task in page.items:
-    task_data["user_name"] = task.user.name if task.user else None
+from sqlalchemy import select
+from sqlalchemy.orm import selectinload
+tasks = db.session.scalars(select(Task).options(selectinload(Task.user))).all()
+# serializar task.user sem lookup por item
 ```
-Use the ORM's API valid for the installed version and define stable pagination semantics.
+SQL puro: JOIN para itens/produtos ou busca em lote de todos os IDs. Agregar
+relatórios por GROUP BY, cuidando de duplicação de valores em joins 1:N.
+Medir número de queries com 1 e 20 entidades; preservar entidades sem filhos.
 
-## 8. Validate client input before conversion/use
+## T09 — Validar na borda e reutilizar regras (AP10)
 
-**Before**
+Antes:
+```python
+if data['priority'] < 1 or data['priority'] > 5:
+    return {'error': 'invalid'}, 400
+```
+Depois:
+```python
+priority = data.get('priority', DEFAULT_PRIORITY)
+if type(priority) is not int or not 1 <= priority <= 5:
+    raise ValidationError('Prioridade deve ser inteiro entre 1 e 5')
+```
+Definir ValidationError e mapear para 400. Exigir objeto JSON antes de `.get`;
+validar string, tamanho, enum, lista, datas e números finitos. Reutilizar no
+create/update sem apagar campos omitidos. Não deixar int('abc') virar 500.
+
+## T10 — Centralizar erros (AP11)
+
+Antes:
+```python
+except Exception as error:
+    return {'error': str(error)}, 500
+```
+Depois (Flask):
+```python
+@app.errorhandler(ValidationError)
+def validation_error(error):
+    return {'error': str(error)}, 400
+
+@app.errorhandler(Exception)
+def unexpected_error(error):
+    if isinstance(error, HTTPException):
+        return {'error': error.name}, error.code
+    rollback_if_needed()
+    app.logger.exception('Falha interna')
+    return {'error': 'Erro interno'}, 500
+```
+Importar HTTPException de werkzeug.exceptions; sanitizar logs de dados sensíveis.
+Express: middleware `(err, req, res, next)` após rotas, tratar JSON inválido,
+respeitar headersSent; não engolir erro de callback. Testar 400/404/409/500.
+
+## T11 — Modernizar APIs (AP12)
+
+Antes:
+```python
+user = User.query.get(user_id)
+now = datetime.utcnow()
+```
+Depois:
+```python
+user = db.session.get(User, user_id)
+now = datetime.now(timezone.utc)
+```
+Importar datetime/timezone; aplicar só com versão compatível. Definir UTC no
+armazenamento, normalizar datas naive históricas de forma documentada e atualizar
+comparações. Testar roundtrip SQLite, timezone, datas antigas e None/404.
+Consultar fontes oficiais do catálogo antes de alegar deprecação.
+
+## T12 — Constantes, nomes e representação (AP13/AP14/AP15)
+
+Antes:
+```python
+if len(title) > 200:
+    return False
+if role == 'admin':
+    return True
+else:
+    return False
+```
+Depois:
+```python
+MAX_TITLE_LENGTH = 200
+is_valid_title = len(title) <= MAX_TITLE_LENGTH
+is_admin = role == 'admin'
+```
+Renomear usr/cid localmente para user_name/course_id, preservando nomes públicos
+do payload por compatibilidade. Remover imports mortos. Usar DTO/serializer
+compartilhado só quando campos públicos forem iguais; não expor campos privados.
+
+### Complemento T11 — Driver SQLite descontinuado em Node
+
+Antes (driver explicitamente deprecated pelo mantenedor):
 ```javascript
-const priority = parseInt(req.query.priority);
+const sqlite3 = require('sqlite3');
+const db = new sqlite3.Database(filename);
+db.get('SELECT * FROM users WHERE id=?', [id], callback);
 ```
-**After**
+Depois (adaptador em Node 24+, contrato do repository preservado):
 ```javascript
-const raw = req.query.priority;
-const priority = raw === undefined ? undefined : Number(raw);
-if (priority !== undefined && (!Number.isInteger(priority) || priority < 1 || priority > 5)) {
-  return res.status(400).json({ error: 'Invalid priority' });
-}
+const { DatabaseSync } = require('node:sqlite');
+const db = new DatabaseSync(filename);
+const user = db.prepare('SELECT * FROM users WHERE id=?').get(id);
 ```
-Preserve established error payloads if clients depend on them.
-
-## 9. Extract configuration and fail safely
-
-**Before**
-```javascript
-const paymentKey = 'live-key-in-source';
-```
-**After**
-```javascript
-const paymentKey = process.env.PAYMENT_GATEWAY_KEY;
-if (!paymentKey) throw new Error('PAYMENT_GATEWAY_KEY is required');
-```
-Never print the value. Rotate a real exposed credential; environment variables alone do not remediate prior exposure.
-
-## 10. Centralize error translation without hiding failures
-
-**Before**
-```python
-try:
-    do_work()
-except:
-    return jsonify({"ok": True}), 200
-```
-**After**
-```python
-try:
-    result = service.perform()
-except KnownValidationError as exc:
-    return jsonify({"error": exc.public_message}), 400
-except Exception:
-    current_app.logger.exception("Request failed")
-    return jsonify({"error": "Internal server error"}), 500
-return jsonify(result), 200
-```
-Rollback transactional work before responding; do not leak stack traces or falsely report success.
-
-## 11. Remove dead imports/state after repository-wide verification
-
-**Before**
-```python
-import json
-unused_cache = {}
-```
-**After**
-```python
-# Remove unused symbols only after checking all scoped references.
-```
-Do not delete an import that is used dynamically or by a framework convention.
-
-## 12. Verify a deprecated API before replacing it
-
-**Before**
-```python
-record = Model.query.get(record_id)
-```
-**After (only when verified for the installed ORM version)**
-```python
-record = db.session.get(Model, record_id)
-```
-Check the version's official changelog/migration guide, then test return/exception semantics and response compatibility. Do not label an API deprecated based on memory or current latest docs alone.
+Métodos síncronos bloqueiam o event loop durante a consulta. Usar somente quando
+adequado ao porte do projeto, ou isolar em worker/driver mantido em aplicações
+com carga maior. Enfileirar a unidade de trabalho inteira se houver awaits
+entre BEGIN/COMMIT. Testar erros, rollback, concorrência, resultados e fechamento.
+Remover dependência antiga e atualizar lockfile e requisito de runtime juntos.
