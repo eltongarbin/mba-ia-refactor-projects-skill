@@ -1,0 +1,445 @@
+task-manager-api/test_app.py
+  s_005895cdba0103::t_f34ccb30a303b6 144-147,149-178,181-182,201-202
+  s_959a2896e0b37a::t_763cb2d60c6108 328,332
+  s_005895cdba0103::t_2d0e0e78e53cf2 11
+  s_005895cdba0103::t_dba275c0250b1d 92-143,148,179-180,183-200,203-240
+  s_959a2896e0b37a::t_d5b19968300faf 246-300
+  s_005895cdba0103::t_9236dff1056936 4,10
+ecommerce-api-legacy/src/config.js
+  s_4408f0e55902e0::t_a24683fbff1446 30-32
+  s_4408f0e55902e0::t_d74ec556b3d032 41-43
+  s_4408f0e55902e0::t_2a45cb30674aa3 17-19
+ecommerce-api-legacy/src/routes.js
+  s_4408f0e55902e0::t_50c58481f5ea27 77,80
+  s_4408f0e55902e0::t_f008347f02b883 102
+  s_4408f0e55902e0::t_1b8642333f9340 93
+  s_4408f0e55902e0::t_6d290c900c36b5 81-83
+task-manager-api/services/category_service.py
+  s_005895cdba0103::t_f80458a7b0eb3b 68
+  s_005895cdba0103::t_fbb5d8d00c6503 1-67,69-86
+ecommerce-api-legacy/src/migrate-money.js
+  s_4408f0e55902e0::t_4fa51653bbd566 27-31
+  s_4408f0e55902e0::t_33505b18ba951d 1,3-26,32-124
+  s_4408f0e55902e0::t_1ace17821a99d8 2
+code-smells-project/database.py
+  s_3a890a680487be::t_6bc1c67957dbac 21
+  s_3a890a680487be::t_df4e0403a44c56 32
+  s_3a890a680487be::t_408c6330fd37b4 12
+  s_3a890a680487be::t_0ffbb0746b701c 52-53
+ecommerce-api-legacy/src/database.js
+  s_4408f0e55902e0::t_2ca641c7f4225d 203-204,207-223,243-250
+  s_4408f0e55902e0::t_f58174d9109d00 87-105
+  s_4408f0e55902e0::t_1414b9fa6df2ba 121
+  s_4408f0e55902e0::t_11aacfe824ef9d 134
+  s_4408f0e55902e0::t_bf2bafc2c5eb9a 277-278,281-282
+  s_4408f0e55902e0::t_62a1be75ec1609 165-168,171-193
+  s_4408f0e55902e0::t_edcc5939fc6c7c 152-164,169-170,194-196
+  s_4408f0e55902e0::t_4352144c758b52 114-115
+  s_4408f0e55902e0::t_4ca35378bb72a0 267-273
+  s_4408f0e55902e0::t_319dbf9539ef5e 224-242
+  s_4408f0e55902e0::t_610108a1758992 251
+task-manager-api/repositories/user_repository.py
+  s_005895cdba0103::t_0266a904cb2005 1-55
+code-smells-project/test_app.py
+  s_3a890a680487be::t_979e7e36183def 443-497,499-528
+  s_3a890a680487be::t_3c06577f7587b4 529-584
+  s_3a890a680487be::t_05c058d941314e 152-163
+  s_3a890a680487be::t_082a9c498755c6 498
+  s_3a890a680487be::t_3b4a8b658d7b27 756-757,763-764
+  s_3a890a680487be::t_78e509945867de 778-935
+  s_3a890a680487be::t_6f6c8127f50809 80-113,124-151,164-175
+  s_3a890a680487be::t_85f0b6d4ef5eea 17-21
+  s_3a890a680487be::t_149782768a17b6 114-123
+  s_3a890a680487be::t_45eeb18978fffc 51,54
+  s_3a890a680487be::t_4c07a8ab2c6b7b 231-234,236-251,253-255
+  s_3a890a680487be::t_25edd01852ba94 432,434
+  s_3a890a680487be::t_f2740fdaa13a66 235
+  s_3a890a680487be::t_6c2263b551a5a4 252
+ecommerce-api-legacy/.claude/skills/refactor-arch/references/refactoring-playbook.md
+  s_959a2896e0b37a::t_ed98ef6870f9c1 107-108
+code-smells-project/README.md
+  s_61680f381ef1c4::t_6cc9e01655f442 55-56
+  s_61680f381ef1c4::t_aa228689df8e71 57
+  s_3a890a680487be::t_cd758e14771255 25
+  s_3a890a680487be::t_24d1eb3865648c 27-35
+  s_61680f381ef1c4::t_2cbaac085ac76d 59-64
+  s_61680f381ef1c4::t_2cd55541085c07 75
+  s_9682fe951adca8::t_4833c00be85384 26,58
+ecommerce-api-legacy/.claude/skills/refactor-arch/SKILL.md
+  s_959a2896e0b37a::t_2d4154493bf47d 43
+task-manager-api/services/use_case_helpers.py
+  s_005895cdba0103::t_7c5ce3242c3a25 1-39
+task-manager-api/repositories/category_repository.py
+  s_005895cdba0103::t_26b23116ddaa0a 1-38
+ecommerce-api-legacy/src/email-outbox-worker-main.js
+  s_4408f0e55902e0::t_1f6e23c3371a1c 1-174
+task-manager-api/README.md
+  s_959a2896e0b37a::t_4a57b8e28251c3 45
+code-smells-project/models.py
+  s_3a890a680487be::t_61dac50945feca 80,82-85
+  s_3a890a680487be::t_90e7c43b9cef30 140-149
+  s_3a890a680487be::t_9164741b6dd246 306-310
+  s_3a890a680487be::t_d7c1e19c99c074 5,12-22,28-29,31-39
+  s_3a890a680487be::t_df8cc5bff1e0ef 62-70,72-74
+  s_3a890a680487be::t_a97be4fd2a7596 197-198,200-202,207-208,210-214
+  s_3a890a680487be::t_91d85ddff75aa1 226-232,235,238-240,246,256,265,270-278,281-290
+  s_3a890a680487be::t_f1091124651bc5 293-300,321-327,331-333,337-339
+  s_3a890a680487be::t_361796591a74c7 351-353,363-368
+  s_3a890a680487be::t_2be791757d6122 291-292
+ecommerce-api-legacy/src/email-outbox-worker.js
+  s_4408f0e55902e0::t_3bfa846aa77b40 8-16
+  s_4408f0e55902e0::t_cdf0686656b7f2 4-7,17-18
+  s_4408f0e55902e0::t_84c7d40e71b01d 41
+  s_4408f0e55902e0::t_78223a34070491 42
+  s_4408f0e55902e0::t_20640266531093 55,57,60-66
+  s_4408f0e55902e0::t_5016988b2cc68b 1-3,19-40,43-51,53-54,56,58-59,67-72
+  s_4408f0e55902e0::t_b7e0a60f768836 52
+code-smells-project/controllers.py
+  s_3a890a680487be::t_36fa27eb567d12 24
+  s_3a890a680487be::t_ecbcd206034367 131
+  s_3a890a680487be::t_336180dc595be0 68,70
+  s_3a890a680487be::t_aa2ab2f3494b62 226-231
+  s_3a890a680487be::t_f6a5e22e9281fa 84-91
+  s_3a890a680487be::t_749567fd65aff6 4
+  s_3a890a680487be::t_41e813f5f533a3 18-23,25-49,54-62,64,66-67,69,71
+  s_3a890a680487be::t_86e8b88c20bf03 63,65
+  s_3a890a680487be::t_b9875e1bcb3657 179-195,198-200
+  s_3a890a680487be::t_9b999e3f5c6f45 95
+  s_3a890a680487be::t_c3f57fdf0e7e6e 163-164,171-172
+  s_3a890a680487be::t_c52e8529b47712 74-80
+  s_3a890a680487be::t_5566e0ea431b4e 50-53
+  s_3a890a680487be::t_1690569c142466 115-117,122
+  s_3a890a680487be::t_cd5ae1ec47a3ca 160
+  s_3a890a680487be::t_158b82a37fc173 290-299,303-312
+  s_3a890a680487be::t_fcbb65cc94674a 72-73
+task-manager-api/.claude/skills/refactor-arch/references/refactoring-playbook.md
+  s_959a2896e0b37a::t_581b94a1e7b736 107-108
+ecommerce-api-legacy/api.http
+  s_4408f0e55902e0::t_5ab43d9a5f9d04 2
+  s_4408f0e55902e0::t_cc035553f34420 4-6
+  s_4408f0e55902e0::t_feebfb9e38da37 38,41
+  s_4408f0e55902e0::t_398b5ac6c74578 60-63
+  s_4408f0e55902e0::t_515ba31c9f76d7 49,52
+  s_4408f0e55902e0::t_018157d3b63aec 11,21-29
+task-manager-api/controllers.py
+  s_005895cdba0103::t_888f0bcfc3e712 1-40
+ecommerce-api-legacy/src/services.js
+  s_4408f0e55902e0::t_6935afe9fd2ca5 678-682
+  s_4408f0e55902e0::t_80958200fccb37 108-114
+  s_4408f0e55902e0::t_39086cb8ce243d 163-166,174-178,195-198,201-206,210,219-226,228-241
+  s_4408f0e55902e0::t_7d60cb36d24878 725,728
+  s_4408f0e55902e0::t_6117631c715b88 451-452
+  s_95e5a52b13a492::t_79bf047723d3bc 8
+  s_4408f0e55902e0::t_a6ab5f9d7c8124 4
+  s_4408f0e55902e0::t_cf92cbd8909a4b 119-122
+  s_4408f0e55902e0::t_02c0a00190f70f 115-118,123-162,167-173,179-194,199-200,207-209,211-218,227,242-276,302,304-308,318,322-329,331,334-370,379-380
+  s_4408f0e55902e0::t_79e287a657ac7f 394-396,398-421,430-440,446-450,453,455-582,593-598,600,605-611,613-632,634-652,654-659,661,663-666,668-677,683-691
+  s_4408f0e55902e0::t_4c1f1baec2a7c9 583-592
+  s_95e5a52b13a492::t_ff97b882a8c3d3 83-85
+  s_4408f0e55902e0::t_addcd693044d97 454
+task-manager-api/repositories/task_repository.py
+  s_005895cdba0103::t_9406a831bd5eb4 1-93
+code-smells-project/.claude/skills/refactor-arch/references/refactoring-playbook.md
+  s_959a2896e0b37a::t_30831c95851486 107-108
+ecommerce-api-legacy/src/app.test.js
+  s_4408f0e55902e0::t_a639902f8411cc 91,97
+  s_4408f0e55902e0::t_4c2fac1a1c2e56 334-339,342-353,355-357
+  s_4408f0e55902e0::t_1bd9ee3a884585 1582-1585,1594-1605
+  s_4408f0e55902e0::t_f0a3ffcdd62d26 322,358,435,1301-1348,1387-1479
+  s_4408f0e55902e0::t_6e22587cccb088 31-32
+  s_4408f0e55902e0::t_d435d713b65907 47-48
+  s_4408f0e55902e0::t_6c31889b37e712 340
+  s_4408f0e55902e0::t_f5330781f4676f 20,22-25,33,36-43,46,58
+  s_4408f0e55902e0::t_5626c4fa874b02 527
+  s_4408f0e55902e0::t_d4c0c7d842be81 234
+  s_4408f0e55902e0::t_da72ebbedb0a74 542-553,555-617,619-646,659-662,664,666-704
+  s_4408f0e55902e0::t_a99c991a703dcb 54
+  s_4408f0e55902e0::t_ad20af5a09a714 1489-1493
+  s_95e5a52b13a492::t_cb2de663a54fd2 360-364,366-371,374-379
+  s_4408f0e55902e0::t_b3ab464af5a668 960-997,1010-1016,1021-1042
+  s_4408f0e55902e0::t_2102000344c465 1624-1625,1628-1642
+  s_4408f0e55902e0::t_accb63bb2ccb7d 253-254
+  s_4408f0e55902e0::t_85ccc084fe29c8 101,103
+  s_4408f0e55902e0::t_221c7f66e50bd6 372-373
+  s_4408f0e55902e0::t_c86e40f9bf56d4 998-1009
+  s_4408f0e55902e0::t_07d1b2b5262da8 897,899,901
+  s_4408f0e55902e0::t_9d1e68d82a48a3 512,518-524
+  s_4408f0e55902e0::t_00906184245f19 437-440,442-474,476-511,514-517,525-526,528-541,893-896,898,900,902-919,921-922
+  s_4408f0e55902e0::t_f87f18530dda57 1591-1593
+  s_4408f0e55902e0::t_d8d389bfba03b5 946,948-950
+  s_4408f0e55902e0::t_44447e207de2fc 55
+  s_4408f0e55902e0::t_fd04105569a3f3 3-5
+  s_4408f0e55902e0::t_23f440fdc096a3 513
+  s_4408f0e55902e0::t_746058996a78b5 59
+  s_4408f0e55902e0::t_cc0da05593bfea 1093-1165
+  s_4408f0e55902e0::t_03cd93eb07034d 1502
+  s_4408f0e55902e0::t_00d70f56cb00f8 235
+  s_4408f0e55902e0::t_4b2962db8d393a 1530,1533,1544-1549,1554-1569
+  s_4408f0e55902e0::t_71c3ad99da9e6e 425
+  s_95e5a52b13a492::t_89ce0f860fa181 136-140
+  s_4408f0e55902e0::t_e0441336697433 16
+  s_4408f0e55902e0::t_7d5185c0cd1ebb 475
+  s_4408f0e55902e0::t_73c992784cfd94 11,18-19,21
+  s_4408f0e55902e0::t_888e7716a704d3 118,120
+  s_4408f0e55902e0::t_ef509d1e466cbe 204-212,218
+  s_4408f0e55902e0::t_0f9657a2c641b5 1349-1386
+  s_4408f0e55902e0::t_aaa519f0e9071a 365
+  s_4408f0e55902e0::t_25566035b38772 441
+  s_4408f0e55902e0::t_5bf05f8f5d369b 1017-1020
+  s_4408f0e55902e0::t_014e15a4e07175 160-161
+  s_4408f0e55902e0::t_61e4de7e9366f2 387-389,393
+  s_4408f0e55902e0::t_802ffc34a29190 554
+  s_4408f0e55902e0::t_1415cbee33d81b 263,273-277,286-293,297-321
+  s_4408f0e55902e0::t_e0d80055cc5161 256
+  s_4408f0e55902e0::t_232cc01468d859 705-766,849-854,856-857,859-862,868,870-892
+  s_4408f0e55902e0::t_e9ac8077299ef4 68-69,74-75
+  s_4408f0e55902e0::t_a8eca6c5afd196 12-15,17
+  s_4408f0e55902e0::t_9425f50084a0cb 618,647-658,663,665
+  s_4408f0e55902e0::t_dfa6ed1e89fa84 855,858,863-867,869
+  s_4408f0e55902e0::t_562404ebd5f47e 34
+  s_4408f0e55902e0::t_b04cccdf1707ea 70
+  s_4408f0e55902e0::t_149249ef976a33 76
+  s_4408f0e55902e0::t_b3cd81e526df40 767-848
+  s_4408f0e55902e0::t_a13041ecc8eeee 1606-1612
+  s_4408f0e55902e0::t_d6a33ff7a24b1a 920
+  s_4408f0e55902e0::t_a9e007debdeb9a 1182
+  s_4408f0e55902e0::t_072137fdb5273c 80-90,92,94-96,98-100,102,104-117,119,121-125
+  s_4408f0e55902e0::t_148e49beb7d1cd 135,141,145,147-159,162-188
+  s_4408f0e55902e0::t_a52b9dc32cfc05 409,423-424,426-429,431-434
+  s_4408f0e55902e0::t_7717fb965462d8 35
+  s_4408f0e55902e0::t_98e27b1aad78c2 323
+  s_4408f0e55902e0::t_5ef005941a9ebd 436
+  s_4408f0e55902e0::t_91f9eac84606fd 1643
+  s_4408f0e55902e0::t_c2a0ec7ac3ec6b 359
+ecommerce-api-legacy/src/app.js
+  s_4408f0e55902e0::t_4c2a1d21652001 5-11
+  s_4408f0e55902e0::t_9d77ea3efc2f6f 58-59
+  s_4408f0e55902e0::t_053d3bff975028 24-30,37
+task-manager-api/repositories/__init__.py
+  s_005895cdba0103::t_9d6d3b8be43ff9 1
+task-manager-api/.claude/skills/refactor-arch/SKILL.md
+  s_959a2896e0b37a::t_3626472d11beb5 43
+ecommerce-api-legacy/package.json
+  s_4408f0e55902e0::t_9dcd38ab6f52a7 8
+  s_4408f0e55902e0::t_1ce03155fb8740 9-10
+task-manager-api/repositories/report_repository.py
+  s_005895cdba0103::t_5f836f309a3855 1-93
+reports/audit-project-3.md
+  s_959a2896e0b37a::t_5e7d16fea65bcc 188
+  s_95e5a52b13a492::t_6751e63e04357e 258,260-265
+  s_959a2896e0b37a::t_420d99110f7a13 163
+  s_959a2896e0b37a::t_bb2f0b574078fd 219-244,249-255
+  s_959a2896e0b37a::t_aaa7606c6b781a 245-248
+  s_3c596dc8166f6e::t_5477353226a4b4 257,259
+  s_57aa595c4673da::t_ddd93e46507462 266-271
+  s_57aa595c4673da::t_75d1b82a5d1a10 273-278
+  s_005895cdba0103::t_a6258597ccb7b0 390,394,396,398-424,427
+  s_005895cdba0103::t_1c560cad8d768a 425-426
+  s_005895cdba0103::t_2ccc0b2d6ce91a 428-434
+  s_005895cdba0103::t_49bf89808ce77a 279-389,391-393,395,397
+  s_959a2896e0b37a::t_d2b6bcb4a7e2b9 213
+  s_57aa595c4673da::t_ecfee8b9ccab7b 272
+  s_005895cdba0103::t_e1e05867c59ba4 3,256
+code-smells-project/money_email_migrations.py
+  s_3a890a680487be::t_e492d744db6826 98-101
+  s_3a890a680487be::t_dc2de040b96d93 1-97,102-305
+code-smells-project/services.py
+  s_3a890a680487be::t_9eb76c4b21d9ec 46
+  s_3a890a680487be::t_d72b8140c4dbd1 76
+  s_3a890a680487be::t_b41ea5a90ef3d4 55-56,61,65
+  s_3a890a680487be::t_deae71d4155521 13-15
+  s_3a890a680487be::t_e97521674a2c72 59-60
+ecommerce-api-legacy/src/controllers.js
+  s_4408f0e55902e0::t_3b56f95aaa741b 34-47,54-63
+  s_4408f0e55902e0::t_f022b036513847 15-20,66
+  s_4408f0e55902e0::t_6db2f44d967c39 64-65
+  s_4408f0e55902e0::t_5a354f08675557 67
+code-smells-project/.claude/skills/refactor-arch/SKILL.md
+  s_959a2896e0b37a::t_617a51a0dffe29 43
+README.md
+  s_3c596dc8166f6e::t_d3935588a988e1 489-491,495
+  s_95e5a52b13a492::t_c4a198003f0ae3 493
+  s_4408f0e55902e0::t_2357b48e68904f 466-467
+  s_57aa595c4673da::t_2f82fceac0b1d4 530
+  s_95e5a52b13a492::t_0783e2db6f5936 494
+  s_57aa595c4673da::t_b8d7e70db7db17 488
+  s_959a2896e0b37a::t_dd143c1b91ad50 528
+  s_005895cdba0103::t_38391af0700783 468-469
+  s_3a890a680487be::t_a7feea06e08f4a 464-465
+  s_57aa595c4673da::t_3e1300dd7101e4 496-504
+  s_57aa595c4673da::t_84b98a21ef3602 514
+  s_95e5a52b13a492::t_5e960f3c6dcd98 584
+  s_57aa595c4673da::t_503072587ac1c8 512
+  s_3c596dc8166f6e::t_80b509ef408ddb 492
+  s_959a2896e0b37a::t_7cbec1cf3fedba 508
+  s_95e5a52b13a492::t_f6baebc4bb71f3 603
+  s_57aa595c4673da::t_fc1cc9cbad4108 513
+  s_005895cdba0103::t_bee66bb2e94208 454,478,526
+ecommerce-api-legacy/README.md
+  s_4408f0e55902e0::t_166c97569ecd32 29-30
+  s_4408f0e55902e0::t_8c9ad1e9ffa7ad 28
+  s_4408f0e55902e0::t_d383dc74f2d77e 16,18-20,22-23,25-26
+  s_4408f0e55902e0::t_1b25ed8ccbe9c9 81
+  s_4408f0e55902e0::t_60e265e1c4c66c 77-78
+  s_4408f0e55902e0::t_6ebfc3ba684e18 39,42,46-63,76,79-80,82-83
+  s_4408f0e55902e0::t_4cde74f8851457 64-75
+  s_4408f0e55902e0::t_addef716b49759 21
+ecommerce-api-legacy/src/repositories.js
+  s_4408f0e55902e0::t_f47b20a7680c10 348,352-353,361,364-366
+  s_4408f0e55902e0::t_ba738b57eed091 112-141,143-148,151,154-157,161-176
+  s_4408f0e55902e0::t_1a9eebde20a059 142
+  s_4408f0e55902e0::t_389744184db11a 303,306
+  s_4408f0e55902e0::t_3c910d70fa97e7 53-111,149-150,152-153,158-160,177-178
+  s_4408f0e55902e0::t_4a6c37ba7cfdf8 280,283-284,286,288-298,304,309-312
+  s_4408f0e55902e0::t_6b8be76e53b85c 13
+  s_4408f0e55902e0::t_8254db1c4719a6 1-3,6
+  s_4408f0e55902e0::t_b2b28a9bd9f329 282
+  s_4408f0e55902e0::t_c55906a63400db 187-188,190-253,255-261
+  s_4408f0e55902e0::t_b82e1369f21694 330-331,334
+  s_4408f0e55902e0::t_bd9188e3479185 346-347,351,359-360,367,369
+  s_4408f0e55902e0::t_447b45fb337643 319-320,323
+ecommerce-api-legacy/src/money.js
+  s_4408f0e55902e0::t_2fabfb8ef6baf1 1-50
+task-manager-api/services/task_service.py
+  s_005895cdba0103::t_7c60fb64c18430 1-179
+reports/audit-project-1.md
+  s_959a2896e0b37a::t_ac8a6111bad26b 5,7
+  s_3c596dc8166f6e::t_047711ef4af578 225
+  s_61680f381ef1c4::t_1caaec20bfcff2 266,270,273,275-279,282,284,286-290,292,294-298,300,302-306,310
+  s_95e5a52b13a492::t_add73278163c3d 10
+  s_61680f381ef1c4::t_d9219cb17dd30a 250
+  s_95e5a52b13a492::t_334d68e43ff4fa 207
+  s_61680f381ef1c4::t_e0955c260d68d4 26-49
+  s_61680f381ef1c4::t_43d62afd553b75 200
+  s_61680f381ef1c4::t_ae470761505a56 203
+  s_61680f381ef1c4::t_2e17077e5f866b 9
+  s_959a2896e0b37a::t_18d74fe6872e34 24
+  s_61680f381ef1c4::t_6801fca6ca5fe5 215-216,218
+  s_959a2896e0b37a::t_242ed900567544 240
+  s_3c596dc8166f6e::t_377a4b7e9d5344 222
+  s_61680f381ef1c4::t_c50f2cc2299090 256
+  s_61680f381ef1c4::t_b02aa2c52a0de8 262
+  s_959a2896e0b37a::t_3ebb194a99887c 192,196-197,201-202,208-214,217
+  s_61680f381ef1c4::t_b0a5eff978919d 280
+  s_959a2896e0b37a::t_85b45ebd10c743 169-174
+  s_95e5a52b13a492::t_a8313ca0433580 198-199
+  s_61680f381ef1c4::t_adf4958db2d481 3
+  s_3a890a680487be::t_1189feeb0aa14d 263-265,267-269,272,274,281,283,285,291,293,299,301,307-309,311-313
+  s_3c596dc8166f6e::t_895864343f1c32 220-221,223-224,226-227
+  s_95e5a52b13a492::t_c6c7838d43ba69 175
+  s_61680f381ef1c4::t_5dd9905f0438aa 271
+  s_61680f381ef1c4::t_b722cb4eb7fee7 314
+  s_57aa595c4673da::t_da3a73f3aa8f46 257-261
+  s_95e5a52b13a492::t_95b40a03103747 51-62
+  s_61680f381ef1c4::t_ab85e9f4749344 206
+  s_959a2896e0b37a::t_edb3b14bc23099 255
+  s_61680f381ef1c4::t_bfd2c0e53e995a 6
+  s_95e5a52b13a492::t_ea78b8ac858fdc 167
+  s_959a2896e0b37a::t_48ae9b446c9422 238
+  s_95e5a52b13a492::t_efa24d6eba951f 181-189
+  s_57aa595c4673da::t_01f85bf979ea0a 228-233
+  s_9682fe951adca8::t_7ef1bdbef30873 25,50,219
+reports/audit-project-2.md
+  s_95e5a52b13a492::t_34bd204b7e6bf8 202,247-278,280,285-292,294-296,298,300,315-316
+  s_4408f0e55902e0::t_46ac1670af457f 221
+  s_95e5a52b13a492::t_31362deb6e1172 279,281-284
+  s_57aa595c4673da::t_6a945d636a9dcd 309-314
+  s_959a2896e0b37a::t_37c6e88ac42460 186
+  s_4408f0e55902e0::t_2831b136d52b83 324-384
+  s_4408f0e55902e0::t_3f6c18cbd90be9 226
+  s_4408f0e55902e0::t_42ac2e8965fab0 203-220,222-225,227
+  s_95e5a52b13a492::t_2e570f3aaaedb1 293,297,299,301-308
+  s_959a2896e0b37a::t_1b220335d7f1b0 177-184,187-189
+  s_959a2896e0b37a::t_1caa1cac9ac02b 185
+  s_3c596dc8166f6e::t_f00a8ffdc3c431 199
+  s_4408f0e55902e0::t_046b29edcb6bff 232
+  s_57aa595c4673da::t_6a6aeb387d75e9 318-322
+  s_4408f0e55902e0::t_65a9c15a08fa2d 228-231,233-246
+  s_4408f0e55902e0::t_e5cf6eec664498 385-405
+  s_3c596dc8166f6e::t_b8b864b0eee687 190-198,200-201
+  s_4408f0e55902e0::t_46342235f4008c 317,323
+task-manager-api/services/user_service.py
+  s_005895cdba0103::t_4399c380044b0e 1-218
+task-manager-api/services/report_service.py
+  s_005895cdba0103::t_5ce68cd00be394 1-93
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "eab738a46f0642442fa34e092d1b1fe775a8269e",
+  "prompts": {},
+  "sessions": {
+    "s_005895cdba0103": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "62da547a-b8b4-47ac-b792-07393d258685",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "Elton Nascimento <elton.nascimento@ifood.com.br>"
+    },
+    "s_3a890a680487be": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c57f9937-c2a6-4d65-ab9c-d4cc67923363",
+        "model": "unknown"
+      },
+      "human_author": "Elton Nascimento <elton.nascimento@ifood.com.br>"
+    },
+    "s_3c596dc8166f6e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8aa7c817-aacc-40a5-aced-17e08dec1443",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "Elton Nascimento <elton.nascimento@ifood.com.br>"
+    },
+    "s_4408f0e55902e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8c761f02-9709-4e27-b61d-5deedb7d3d2e",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "Elton Nascimento <elton.nascimento@ifood.com.br>"
+    },
+    "s_57aa595c4673da": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a11c710c-c0cd-4963-a177-db38ce19b93d",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "Elton Nascimento <elton.nascimento@ifood.com.br>"
+    },
+    "s_61680f381ef1c4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "39b75627-9c1e-4cb7-85d4-b04962efff80",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "Elton Nascimento <elton.nascimento@ifood.com.br>"
+    },
+    "s_959a2896e0b37a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1035a2e9-909c-41ea-95da-b68ba97a7632",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "Elton Nascimento <elton.nascimento@ifood.com.br>"
+    },
+    "s_95e5a52b13a492": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f105ea96-7968-430e-90d3-2ea1a36e2030",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "Elton Nascimento <elton.nascimento@ifood.com.br>"
+    },
+    "s_9682fe951adca8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c4cfaed9-bde7-4ad2-aff7-45afdf2d6bbe",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "Elton Nascimento <elton.nascimento@ifood.com.br>"
+    }
+  }
+}
