@@ -6,6 +6,6 @@ test_symlink_does_not_include_external_source (test_inventory.InventoryTests.tes
 test_unknown_framework_stays_unknown_and_syntax_error_is_reported (test_inventory.InventoryTests.test_unknown_framework_stays_unknown_and_syntax_error_is_reported) ... ok
 
 ----------------------------------------------------------------------
-Ran 5 tests in 0.102s
+Ran 5 tests in 0.110s
 
 OK

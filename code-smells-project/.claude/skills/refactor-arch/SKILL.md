@@ -78,6 +78,16 @@ código ou segredos a serviços externos. Nunca registrar valores de credenciais
    incluindo escritas, erros, autorização, integridade e falhas intermediárias.
    Medir consultas para confirmar correção de N+1. Não marcar endpoint como
    validado apenas porque respondeu 500 ou porque o processo iniciou.
+   A Fase 3 só pode terminar como COMPLETA quando: (a) todas as ações das
+   recomendações de todos os findings CRITICAL e HIGH foram aplicadas por inteiro;
+   (b) as dependências declaradas foram instaladas ou as versões já instaladas
+   foram verificadas; (c) a aplicação iniciou por seu entry point real em
+   ambiente descartável; e (d) os endpoints originais e os testes de segurança/
+   regressão necessários foram executados com evidência registrada. Qualquer
+   recomendação CRITICAL/HIGH pendente, dependência não instalada/verificada,
+   boot falho ou contrato não validado mantém a Fase 3 como INCOMPLETE/BLOCKED;
+   não encerrar a fase nem declarar sucesso por proxies como syntax check ou
+   apenas inicialização do processo.
 7. Reauditar e relacionar cada finding a correção, teste ou risco residual.
    Não escrever "zero anti-patterns" sem evidência; indicar limites e falhas.
 8. Salvar logs reproduzíveis com comandos, versões, status e resultados reais;

@@ -3,18 +3,18 @@ $ npm test
 > desafio-arquitetura-ia-boilerplate@1.0.0 test
 > node --test tests/*.test.js
 
-✔ all three original routes: checkout, report and deletion preserve useful contracts (183.558165ms)
-✔ admin permissions and existing-user identity are verified (182.684643ms)
-✔ invalid payloads, SQL metacharacters and declined payments are controlled (118.013035ms)
-✔ failure after createUser rolls back every checkout write (89.045064ms)
-✔ failure after enroll rolls back every checkout write (89.27777ms)
-✔ failure after pay rolls back every checkout write (88.891703ms)
-✔ failure after audit rolls back every checkout write (90.765037ms)
+✔ all three original routes: checkout, report and deletion preserve useful contracts (179.290139ms)
+✔ admin permissions and existing-user identity are verified (186.124065ms)
+✔ invalid payloads, SQL metacharacters and declined payments are controlled (115.494991ms)
+✔ failure after createUser rolls back every checkout write (91.130477ms)
+✔ failure after enroll rolls back every checkout write (88.646618ms)
+✔ failure after pay rolls back every checkout write (89.78136ms)
+✔ failure after audit rolls back every checkout write (93.362939ms)
 METRIC LMS: 0 -> 20 enrollments, report queries = 1; concurrent transactions PASS
-✔ concurrent checkouts are isolated and report uses one joined query (778.019139ms)
-✔ password hashing has independent salts and rejects legacy pseudo-hashes (137.19288ms)
-✔ entry point import has no listen and required config is enforced (0.431401ms)
-✔ legacy password reset CLI updates a persistent database without printing credentials (214.127846ms)
+✔ concurrent checkouts are isolated and report uses one joined query (783.959276ms)
+✔ password hashing has independent salts and rejects legacy pseudo-hashes (140.647542ms)
+✔ entry point import has no listen and required config is enforced (0.403318ms)
+✔ legacy password reset CLI updates a persistent database without printing credentials (212.925837ms)
 ℹ tests 11
 ℹ suites 0
 ℹ pass 11
@@ -22,4 +22,4 @@ METRIC LMS: 0 -> 20 enrollments, report queries = 1; concurrent transactions PAS
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 2117.785637
+ℹ duration_ms 2124.341879

@@ -12,6 +12,6 @@ test_query_counts_constant_for_distinct_related_users (test_api.TaskTests.test_q
 test_reports_categories_and_overdue_consistency (test_api.TaskTests.test_reports_categories_and_overdue_consistency) ... ok
 
 ----------------------------------------------------------------------
-Ran 10 tests in 5.124s
+Ran 10 tests in 5.078s
 
 OK
